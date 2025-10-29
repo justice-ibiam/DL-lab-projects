@@ -317,3 +317,9 @@ fabric.properties
 
 # Custom
 outputs/
+
+# Datasets
+diabetic_retinopathy/data/IDRID_dataset/
+
+# DS_Store
+.DS_Store 
