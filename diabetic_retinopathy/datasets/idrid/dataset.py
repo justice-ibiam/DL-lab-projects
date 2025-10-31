@@ -20,6 +20,7 @@ class IDRID(Dataset):
             self.transform = transforms.Compose([
                 transforms.Resize((cfg.dataset.image_size, cfg.dataset.image_size)),
                 transforms.RandomHorizontalFlip(),
+                transforms.RandomRotation(cfg.dataset.aug_rot_angle),
                 transforms.ToTensor(),
             ])
         else:
