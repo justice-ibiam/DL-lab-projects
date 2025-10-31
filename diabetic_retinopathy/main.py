@@ -8,6 +8,7 @@ from evaluator import Evaluator
 from eval import run_eval
 
 
+
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
 def main(cfg):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')

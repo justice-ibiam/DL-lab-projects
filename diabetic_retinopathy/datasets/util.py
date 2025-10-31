@@ -12,6 +12,7 @@ def get_dataset(cfg, split='train'):
         raise ValueError(f'Dataset "{cfg.dataset.name}" unknown')
 
     # TODO:
-    dataloader = ...
+    #dataloader = ...
+    dataloader = DataLoader(dataset, batch_size=cfg.dataset.batch_size)
 
     return dataset, dataloader
