@@ -12,7 +12,7 @@ def get_dataset(cfg, split='train'):
     else:
         raise ValueError(f'Dataset "{cfg.dataset.name}" unknown')
     
-    if split in ['train', 'val']:
+    if split in ['train', 'eval']:
         train_size = int(0.8*len(dataset))
         val_size = len(dataset) - train_size
         generator = torch.Generator().manual_seed(42) 

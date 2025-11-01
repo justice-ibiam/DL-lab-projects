@@ -12,8 +12,8 @@ class IDRID(Dataset):
     def __init__(self, cfg, split):
         super().__init__()
         self.split = split
-        self.image_dir = os.path.join(cfg.dataset.path,"images",split)
-        self.label_file= os.path.join(cfg.dataset.path,"labels",f"{split}.csv")
+        self.image_dir = os.path.join(cfg.dataset.path,"images", ("test" if self.split == "test" else "train"))
+        self.label_file= os.path.join(cfg.dataset.path,"labels",f"{( "test" if self.split == "test" else "train")}.csv")
         self.image_size = cfg.dataset.image_size
 
         self.data = pd.read_csv(self.label_file)
@@ -26,7 +26,7 @@ class IDRID(Dataset):
 
 
 
-        if split=="train":
+        if self.split=="train":
             self.transform = transforms.Compose([
                 transforms.Resize((cfg.dataset.image_size, cfg.dataset.image_size)),
                 transforms.RandomHorizontalFlip(),
@@ -35,7 +35,7 @@ class IDRID(Dataset):
             ])
         else:
             self.transform = transforms.Compose([
-                transforms.Resize(self.image_size, self.image_size),
+                transforms.Resize((self.image_size, self.image_size)),
                 transforms.ToTensor(),
             ])
 
