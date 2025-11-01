@@ -1,6 +1,5 @@
 import hydra
 import torch
-
 from datasets import get_dataset
 from models import get_model
 from trainer import Trainer

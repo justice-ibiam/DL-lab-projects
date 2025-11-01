@@ -4,6 +4,7 @@ import pandas as pd
 from torch.utils.data import Dataset
 from torchvision import transforms
 from PIL import Image
+from preprocessing.ben_graham_preprocessing import ben_graham_preprocess
 
 
 
@@ -13,8 +14,17 @@ class IDRID(Dataset):
         self.split = split
         self.image_dir = os.path.join(cfg.dataset.path,"images",split)
         self.label_file= os.path.join(cfg.dataset.path,"labels",f"{split}.csv")
+        self.image_size = cfg.dataset.image_size
 
         self.data = pd.read_csv(self.label_file)
+
+        #parameters for Ben Graham preprocessing
+        self.sigmaX = cfg.dataset.sigmaX
+        self.alpha = cfg.dataset.alpha
+        self.beta = cfg.dataset.beta
+        self.gamma = cfg.dataset.gamma
+
+
 
         if split=="train":
             self.transform = transforms.Compose([
@@ -25,7 +35,7 @@ class IDRID(Dataset):
             ])
         else:
             self.transform = transforms.Compose([
-                transforms.Resize(256,256),
+                transforms.Resize(self.image_size, self.image_size),
                 transforms.ToTensor(),
             ])
 
@@ -38,6 +48,7 @@ class IDRID(Dataset):
               
         image_path = os.path.join(self.image_dir, image_name)
         image  = Image.open(image_path).convert("RGB")
+        image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
         image = self.transform(image)
         label = torch.tensor(label, dtype=torch.long)
         return image,label
