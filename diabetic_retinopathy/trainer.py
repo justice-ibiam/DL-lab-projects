@@ -1,3 +1,6 @@
+import torch
+import torch.nn as nn
+import torch.optim as optim
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
         self.cfg = cfg
@@ -10,26 +13,34 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = cfg.epochs
 
-        # TODO:
-        self.optimizer = ...
+        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+        self.criterion = nn.CrossEntropyLoss()
 
-    def train(self):
-        # TODO: Initialization
+def train(self):
+    self.model.train()
 
-        for epoch in range(self.epochs):
-            for step, (x, y_true) in enumerate(self.train_loader):
-                x, y_true = x.to(self.device), y_true.to(self.device)
-                y_pred = self.model(x)
+    for epoch in range(self.epochs):
+        running_loss = 0.0  
 
-                # TODO:
-                loss = ...
+        for step, (x, y_true) in enumerate(self.train_loader):
+            x, y_true = x.to(self.device), y_true.to(self.device)
 
-                # TODO: Optimizer step
+            self.optimizer.zero_grad()
+            y_pred = self.model(x)
+            loss = self.criterion(y_pred, y_true)
 
-                if step % self.log_interval == 0:
-                    # TODO: Logging
-                    pass
+            loss.backward()
+            self.optimizer.step()
 
-            if epoch % self.eval_interval == 0:
-                # TODO: Evaluate on validation set
-                pass
+            # accumulate total loss
+            running_loss += loss.item()
+
+            if step % self.log_interval == 0:
+                print(f"Epoch [{epoch+1}/{self.epochs}], Step [{step}], Batch Loss: {loss.item():.4f}")
+
+        # compute mean loss for this epoch
+        avg_loss = running_loss / len(self.train_loader)
+        print(f"Epoch [{epoch+1}/{self.epochs}], Average Training Loss: {avg_loss:.4f}")
+
+        if epoch % self.eval_interval == 0:
+            self.val_evaluator.evaluate()
