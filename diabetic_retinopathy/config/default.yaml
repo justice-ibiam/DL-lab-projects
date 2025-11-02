@@ -8,3 +8,4 @@ lr: 1e-3
 # Logging
 log_interval: 100
 eval_interval: 10
+weight_decay: True #new
