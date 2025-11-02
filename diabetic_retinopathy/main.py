@@ -1,11 +1,11 @@
 import hydra
 import torch
-
 from datasets import get_dataset
 from models import get_model
 from trainer import Trainer
 from evaluator import Evaluator
 from eval import run_eval
+
 
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
