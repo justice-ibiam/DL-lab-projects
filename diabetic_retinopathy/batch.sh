@@ -3,7 +3,7 @@
 # Slurm parameters
 #SBATCH --job-name=test
 #SBATCH --output=job_name-%j.%N.out
-#SBATCH --time=1-00:00:00
+#SBATCH --time=0-00:10:00
 #SBATCH --gpus=1
  
 # Run your python code
