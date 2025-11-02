@@ -1,0 +1,10 @@
+#!/bin/bash -l
+ 
+# Slurm parameters
+#SBATCH --job-name=test
+#SBATCH --output=job_name-%j.%N.out
+#SBATCH --time=1-00:10:00
+#SBATCH --gpus=1
+ 
+# Run your python code
+python3 main.py

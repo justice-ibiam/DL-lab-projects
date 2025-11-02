@@ -23,7 +23,7 @@ class TransferModel(nn.Module):
         super(TransferModel, self).__init__()
         self.feature_extractor = base_model.features
         self.global_pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.dropout = nn.Dropout(p=0.25)
+        self.dropout = nn.Dropout(p=0.25) #only for training -> remember to set model.train() or model.eval()
         self.classifier = nn.Linear(1280, 5) #labels 0 ... 4 -> 5 output features
 
     def forward(self, x):
