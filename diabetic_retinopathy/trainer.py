@@ -13,7 +13,7 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = cfg.epochs
 
-        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
         self.criterion = nn.CrossEntropyLoss()
 
 def train(self):
