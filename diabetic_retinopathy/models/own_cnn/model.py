@@ -7,7 +7,7 @@ class OwnCNN(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         self.depth = cfg.depth
-        self.num_classes = cfg.num_classes  # 👈 add this to your config (e.g. 5)
+        self.num_classes = 5 
 
         conv_layers = [nn.Conv2d(3, 4, kernel_size=5, padding='same')]
         for i in range(self.depth):
