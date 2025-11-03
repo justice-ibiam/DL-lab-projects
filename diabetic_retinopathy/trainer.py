@@ -13,34 +13,36 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = cfg.epochs
 
-        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
         self.criterion = nn.CrossEntropyLoss()
 
-def train(self):
-    self.model.train()
+    def train(self):
+        self.model.train()
 
-    for epoch in range(self.epochs):
-        running_loss = 0.0  
+        for epoch in range(self.epochs):
+            running_loss = 0.0  
 
-        for step, (x, y_true) in enumerate(self.train_loader):
-            x, y_true = x.to(self.device), y_true.to(self.device)
+            for step, (x, y_true) in enumerate(self.train_loader):
+                x, y_true = x.to(self.device), y_true.to(self.device)
 
-            self.optimizer.zero_grad()
-            y_pred = self.model(x)
-            loss = self.criterion(y_pred, y_true)
+                self.optimizer.zero_grad()
+                y_pred = self.model(x)
+                print(y_pred.shape)
+                exit()
+                loss = self.criterion(y_pred, y_true)
 
-            loss.backward()
-            self.optimizer.step()
+                loss.backward()
+                self.optimizer.step()
 
-            # accumulate total loss
-            running_loss += loss.item()
+                # accumulate total loss
+                running_loss += loss.item()
 
-            if step % self.log_interval == 0:
-                print(f"Epoch [{epoch+1}/{self.epochs}], Step [{step}], Batch Loss: {loss.item():.4f}")
+                if step % self.log_interval == 0:
+                    print(f"Epoch [{epoch+1}/{self.epochs}], Step [{step}], Batch Loss: {loss.item():.4f}")
 
-        # compute mean loss for this epoch
-        avg_loss = running_loss / len(self.train_loader)
-        print(f"Epoch [{epoch+1}/{self.epochs}], Average Training Loss: {avg_loss:.4f}")
+            # compute mean loss for this epoch
+            avg_loss = running_loss / len(self.train_loader)
+            print(f"Epoch [{epoch+1}/{self.epochs}], Average Training Loss: {avg_loss:.4f}")
 
-        if epoch % self.eval_interval == 0:
-            self.val_evaluator.evaluate()
+            if epoch % self.eval_interval == 0:
+                self.val_evaluator.evaluate()
