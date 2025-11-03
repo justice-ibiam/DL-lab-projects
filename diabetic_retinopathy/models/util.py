@@ -1,4 +1,4 @@
-from diabetic_retinopathy.models.own_cnn.model import OwnCNN
+from .own_cnn.model import OwnCNN
 from .basic_cnn.model import BasicCNN
 
 
