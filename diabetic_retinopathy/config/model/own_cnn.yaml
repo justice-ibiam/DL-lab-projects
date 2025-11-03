@@ -1,0 +1,3 @@
+name: OwnCNN
+depth: 4
+kernel_size: 5
