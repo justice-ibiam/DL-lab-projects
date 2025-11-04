@@ -31,7 +31,7 @@ class BasicCNN(nn.Module):
         x = F.relu(x)
 
         x = self.lin_3(x)
-        x = F.sigmoid(x)
+        x = F.sigmoid(x)*4 #sigmoid * 4 con output values from 0 to 4 -> fits the regression task better
 
         return x
 
