@@ -5,6 +5,7 @@ defaults:
 # Training
 epochs: 250
 lr: 1e-3
+weight_decay: 1e-5
 # Logging
 log_interval: 100
 eval_interval: 10

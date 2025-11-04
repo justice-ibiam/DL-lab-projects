@@ -14,7 +14,7 @@ class Trainer:
         self.epochs = cfg.epochs
 
         self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-        self.criterion = nn.CrossEntropyLoss()
+        self.criterion = nn.MSELoss() #turning it into regression problem
 
     def train(self):
         self.model.train()
@@ -27,6 +27,8 @@ class Trainer:
 
                 self.optimizer.zero_grad()
                 y_pred = self.model(x)
+                print(y_pred.shape)
+                exit()
                 loss = self.criterion(y_pred, y_true)
 
                 loss.backward()
