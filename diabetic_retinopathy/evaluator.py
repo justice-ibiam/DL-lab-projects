@@ -8,7 +8,7 @@ class Evaluator:
         self.eval_loader = eval_loader
         self.model = model
         self.device = device
-        self.criterion = nn.MSELoss()
+        self.criterion = nn.CrossEntropyLoss()
 
     @torch.no_grad()
     
