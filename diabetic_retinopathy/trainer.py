@@ -27,8 +27,6 @@ class Trainer:
 
                 self.optimizer.zero_grad()
                 y_pred = self.model(x)
-                print(y_pred.shape)
-                exit()
                 loss = self.criterion(y_pred, y_true)
 
                 loss.backward()
