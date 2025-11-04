@@ -50,7 +50,7 @@ class IDRID(Dataset):
         image  = Image.open(image_path).convert("RGB")
         #image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
         image = self.transform(image)
-        label = torch.tensor(label, dtype=torch.long)
+        label = torch.tensor(label, dtype=torch.float)
         return image,label
 
 
