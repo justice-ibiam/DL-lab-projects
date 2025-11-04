@@ -29,8 +29,8 @@ class Evaluator:
             total_loss += loss.item()
 
             # Compute accuracy
-            #preds = torch.argmax(y_pred, dim=1)
-            preds = torch.round(y_pred).long().clamp(0, 4) # for regression
+            preds = torch.argmax(y_pred, dim=1)
+            #preds = torch.round(y_pred).long().clamp(0, 4) # for regression
             correct += (preds == y_true).sum().item()
             total += y_true.size(0)
 
