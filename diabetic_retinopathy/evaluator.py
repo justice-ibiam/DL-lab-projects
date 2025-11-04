@@ -11,17 +11,7 @@ class Evaluator:
         self.criterion = nn.MSELoss()
 
     @torch.no_grad()
-    # def eval(self):
-    #     # TODO: Initialization
-
-    #     for step, (x, y_true) in enumerate(self.eval_loader):
-    #         x, y_true = x.to(self.device), y_true.to(self.device)
-    #         y_pred = self.model(x)
-
-    #         # TODO: Compute metrics
-
-    #     # TODO: Log metrics
-
+    
     def eval(self):
         self.model.eval()  # set model to evaluation mode
         total_loss = 0.0

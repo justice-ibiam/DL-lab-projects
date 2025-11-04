@@ -326,3 +326,6 @@ diabetic_retinopathy/data/IDRID_dataset/
 
 # Virtual env
 dl_lab/
+
+# Batch file 
+diabetic_retinopathy/batch.sh/
