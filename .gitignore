@@ -328,4 +328,4 @@ diabetic_retinopathy/data/IDRID_dataset/
 dl_lab/
 
 # Batch file 
-diabetic_retinopathy/batch.sh/
+batch.sh/
