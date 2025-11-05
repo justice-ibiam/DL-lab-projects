@@ -42,6 +42,7 @@ class IDRID(Dataset):
     def __getitem__(self, index):
         image_name = self.data.iloc[index]['Image name']
         label = int(self.data.iloc[index]['Retinopathy grade'])
+        label = 0 if label < 2 else 1     #changing labels to fit binary classification
 
         if not image_name.lower().endswith(('.jpg', '.jpeg', '.png', '.tif')):
             image_name += '.jpg' 
