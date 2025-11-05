@@ -8,7 +8,7 @@ class Evaluator:
         self.eval_loader = eval_loader
         self.model = model
         self.device = device
-        self.criterion = nn.CrossEntropyLoss()
+        self.criterion = nn.BCELoss() #binary
 
     @torch.no_grad()
     
@@ -29,8 +29,8 @@ class Evaluator:
             total_loss += loss.item()
 
             # Compute accuracy
-            preds = torch.argmax(y_pred, dim=1)
-            #preds = torch.round(y_pred).long().clamp(0, 4) # for regression
+            #preds = torch.argmax(y_pred, dim=1)
+            preds = (y_pred > 0.5).long().squeeze() # because it is binary
             correct += (preds == y_true).sum().item()
             total += y_true.size(0)
 
