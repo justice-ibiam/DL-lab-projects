@@ -32,7 +32,7 @@ class BasicCNN(nn.Module):
 
         x = self.lin_3(x)
         x = F.sigmoid(x)
-        x = x.view(-1)  #  Flatten to shape [batch_size]
+        #x = x.view(-1)  #  Flatten to shape [batch_size]
         return x
 
 
