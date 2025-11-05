@@ -27,7 +27,8 @@ class Trainer:
 
                 self.optimizer.zero_grad()
                 y_pred = self.model(x)
-                loss = self.criterion(y_pred, y_true)
+                #loss = self.criterion(y_pred, y_true)
+                loss = self.criterion(y_pred, y_true.float().unsqueeze(1))
 
                 loss.backward()
                 self.optimizer.step()

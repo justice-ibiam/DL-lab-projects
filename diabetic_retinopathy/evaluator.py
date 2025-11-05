@@ -25,7 +25,8 @@ class Evaluator:
             y_pred = self.model(x)
 
             # Compute loss
-            loss = self.criterion(y_pred, y_true)
+            #loss = self.criterion(y_pred, y_true)
+            loss = self.criterion(y_pred, y_true.float().unsqueeze(1)) #match shope of model output
             total_loss += loss.item()
 
             # Compute accuracy
