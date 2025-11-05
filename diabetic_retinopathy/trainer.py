@@ -14,7 +14,7 @@ class Trainer:
         self.epochs = cfg.epochs
 
         self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-        self.criterion = nn.BCELoss()() #turning it into binary classification problem
+        self.criterion = nn.BCELoss() #turning it into binary classification problem
 
     def train(self):
         self.model.train()
