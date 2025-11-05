@@ -27,7 +27,6 @@ class Trainer:
 
                 self.optimizer.zero_grad()
                 y_pred = self.model(x)
-
                 loss = self.criterion(y_pred, y_true)
 
                 loss.backward()
@@ -44,4 +43,4 @@ class Trainer:
             print(f"Epoch [{epoch+1}/{self.epochs}], Average Training Loss: {avg_loss:.4f}")
 
             if epoch % self.eval_interval == 0:
-                self.val_evaluator.evaluate()
+                self.evaluator.eval()

@@ -32,7 +32,7 @@ class BasicCNN(nn.Module):
 
         x = self.lin_3(x)
         x = F.sigmoid(x)*4 #sigmoid * 4 con output values from 0 to 4 -> fits the regression task better
-
+        x = x.view(-1)  #  Flatten to shape [batch_size]
         return x
 
 

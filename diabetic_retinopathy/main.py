@@ -27,7 +27,7 @@ def main(cfg):
                       train_dataloader,
                       model,
                       val_evaluator,
-                      device)
+                      device) #s
 
     trainer.train()
 
