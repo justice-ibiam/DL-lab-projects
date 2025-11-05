@@ -15,29 +15,38 @@ class Evaluator:
     def eval(self):
         self.model.eval()  # set model to evaluation mode
         total_loss = 0.0
-        correct = 0
-        total = 0
+        total_mae = 0.0
+        within1_total = 0
+        total_samples = 0
 
-        for step, (x, y_true) in enumerate(self.eval_loader):
-            x, y_true = x.to(self.device), y_true.to(self.device)
+        for x, y_true in self.eval_loader:
+            x = x.to(self.device)
+
+            y_true = y_true.float().to(self.device)
+            if y_true.dim() > 1:
+                y_true = y_true.squeeze(1)
 
             # Forward pass
             y_pred = self.model(x)
 
             # Compute loss
             loss = self.criterion(y_pred, y_true)
-            total_loss += loss.item()
+            mae = torch.mean(torch.abs(y_pred - y_true))
+
+            batch_size = y_true.size(0)
+            total_loss += loss.item() * batch_size
+            total_mae = mae.item() * batch_size
 
             # Compute accuracy
             #preds = torch.argmax(y_pred, dim=1)
             preds = torch.round(y_pred).long().clamp(0, 4) # for regression
-            correct += (preds == y_true).sum().item()
-            total += y_true.size(0)
+            within1_total += (torch.abs(preds - y_true.long()) <= 1).sum().item()
+            total_samples += batch_size
 
         # Compute averages
-        avg_loss = total_loss / len(self.eval_loader)
-        accuracy = correct / total
+        avg_loss = total_loss / total_samples
+        avg_mae  = total_mae / total_samples
+        within1_acc = within1_total /total_samples
 
-        print(f"[Validation] Loss: {avg_loss:.4f}, Accuracy: {accuracy*100:.2f}%")
-
-        return avg_loss, accuracy
+        print(f"[Validation] Loss: {avg_loss:.4f}, MAE: {avg_mae:.4f}, Within-1 Acc: {within1_acc*100:.2f}%")
+        return {"val_loss": avg_loss, "val_mae": avg_mae, "within1_acc": within1_acc}
