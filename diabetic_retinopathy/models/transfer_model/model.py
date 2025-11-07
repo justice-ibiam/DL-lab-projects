@@ -7,6 +7,7 @@ from torchvision import datasets, transforms, models
 from torch.utils.data import TensorDataset, DataLoader, random_split
 import numpy as np
 import matplotlib.pyplot as plt
+import torch.nn.functional as F
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 # Load pretrained MobileNetV2 from torchvision and use its feature extractor, depending on Pytorch version
@@ -24,7 +25,7 @@ class TransferModel(nn.Module):
         self.feature_extractor = base_model.features
         self.global_pool = nn.AdaptiveAvgPool2d((1, 1))
         self.dropout = nn.Dropout(p=0.25) #only for training -> remember to set model.train() or model.eval()
-        self.classifier = nn.Linear(1280, 5) #labels 0 ... 4 -> 5 output features
+        self.classifier = nn.Linear(1280, 1) #labels 0 ... 4 -> 5 output features
 
     def forward(self, x):
         x = self.feature_extractor(x)
@@ -32,4 +33,5 @@ class TransferModel(nn.Module):
         x = torch.flatten(x, 1)
         x = self.dropout(x)
         x = self.classifier(x)
+        x = F.sigmoid(x)
         return x
