@@ -18,7 +18,7 @@ base_model_features = base_model.features # remove the classifier
 base_model_features.to(device)
 
 class TransferModel(nn.Module):
-    def __init__(self):
+    def __init__(self, cfg=None):
         super(TransferModel, self).__init__()
         self.feature_extractor = base_model.features
         self.global_pool = nn.AdaptiveAvgPool2d((1, 1))
