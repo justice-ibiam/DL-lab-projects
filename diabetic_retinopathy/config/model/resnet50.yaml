@@ -1,0 +1,4 @@
+name: resnet50
+num_outputs: 1
+pretrained: True
+

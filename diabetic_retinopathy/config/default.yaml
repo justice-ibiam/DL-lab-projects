@@ -3,7 +3,7 @@ defaults:
   - model: basic_cnn
   - _self_
 # Training
-epochs: 250
+epochs: 10
 lr: 1e-3
 # Logging
 log_interval: 10
@@ -12,3 +12,4 @@ weight_decay: 1e-5 #new
 use_scheduler: True
 grad_clip: 1.0
 checkpoint_dir: "checkpoints"
+

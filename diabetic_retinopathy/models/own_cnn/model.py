@@ -17,7 +17,7 @@ class OwnCNN(nn.Module):
 
         self.lin_1 = nn.Linear(4 * 2 ** self.depth, 32)
         self.lin_2 = nn.Linear(32, 8)
-        self.lin_3 = nn.Linear(8, self.num_classes)  # 👈 output one logit per class
+        self.lin_3 = nn.Linear(8, self.num_classes - 1)  # 👈 output one logit per class
 
     def forward(self, x):
         for layer in self.conv_layers:
@@ -28,9 +28,11 @@ class OwnCNN(nn.Module):
 
         x = F.relu(self.lin_1(x))
         x = F.relu(self.lin_2(x))
-        x = self.lin_3(x)  # 👈 no sigmoid or softmax here
+        x = self.lin_3(x) 
+        probs = torch.sigmoid(x)
 
-        return x  # raw logits (CrossEntropyLoss applies softmax internally)
+
+        return probs  
 
 
 class ConvBlock(nn.Module):

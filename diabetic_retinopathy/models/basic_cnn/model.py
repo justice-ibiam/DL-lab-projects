@@ -6,6 +6,7 @@ class BasicCNN(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         self.depth = cfg.depth
+        self.num_classes = cfg.num_classes
 
         conv_layers = [nn.Conv2d(3, 4, kernel_size=5, padding='same')]
         for i in range(self.depth):
@@ -15,7 +16,7 @@ class BasicCNN(nn.Module):
 
         self.lin_1 = nn.Linear(4 * 2 ** self.depth, 32)
         self.lin_2 = nn.Linear(32, 8)
-        self.lin_3 = nn.Linear(8, 1)
+        self.lin_3 = nn.Linear(8, self.num_classes - 1)
 
     def forward(self, x):
         for layer in self.conv_layers:
@@ -31,9 +32,8 @@ class BasicCNN(nn.Module):
         x = F.relu(x)
 
         x = self.lin_3(x)
-        x = F.sigmoid(x)*4 #sigmoid * 4 con output values from 0 to 4 -> fits the regression task better
-        x = x.view(-1)  #  Flatten to shape [batch_size]
-        return x
+        probs = F.sigmoid(x)
+        return probs
 
 
 class ConvBlock(nn.Module):

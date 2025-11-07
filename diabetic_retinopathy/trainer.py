@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import os
+from models.resnet50.utils import set_trainable_layers
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
         self.cfg = cfg
@@ -14,13 +15,16 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = getattr(cfg, 'epochs', 50)
 
-        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+        self.optimizer = torch.optim.AdamW([
+                                        {"params": [p for n, p in model.named_parameters() if "fc" in n], "lr": 1e-3},
+                                        {"params": [p for n, p in model.named_parameters() if "fc" not in n], "lr": 1e-5}
+                                    ], weight_decay=1e-4)
         self.criterion = nn.MSELoss() #turning it into regression problem
 
         if getattr(cfg, "use_scheduler", False):
-            self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-                self.optimizer, mode="min", factor = 0.5, patience=3
-            )
+             self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+                 self.optimizer, mode="min", factor = 0.5, patience=3
+             )
         else:
             self.scheduler = None
         
@@ -41,25 +45,40 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self):
+    def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
 
-        for epoch in range(1, self.epochs + 1):
+        set_trainable_layers(self.model, train_layers)
+
+        optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
+
+        for epoch in range(1, epochs + 1):
             self.model.train()
             running_loss_sum = 0.0
             running_mae_sum = 0.0
             total_samples = 0
+
+            if epoch == unfreeze_epoch:
+                print(f" Unfreezing backbone layers at epoch {epoch}")
+                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
+                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
+
+            if epoch == unfreeze_epoch:
+                print(f" Unfreezing backbone layers at epoch {epoch}")
+                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
+                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
 
               
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
                 # ensure labels are floats shaped [B,1]
-                y_true = y_true.float().to(self.device)
-                if y_true.dim() > 1:
-                    y_true = y_true.squeeze(1)
+                y_true = y_true.float().to(self.device)/4.0
+                y_true = y_true.view(-1)
 
-                self.optimizer.zero_grad()
-                y_pred = self.model(x).squeeze()
+                optimizer.zero_grad()
+                y_pred = self.model(x)
+                y_pred = y_pred.view(-1)
+
 
                 loss = self.criterion(y_pred, y_true)
                 loss.backward()
@@ -68,7 +87,7 @@ class Trainer:
                 if self.grad_clip is not None:
                     torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
 
-                self.optimizer.step()
+                optimizer.step()
 
                 batch_size = y_true.size(0)
                 batch_mae = torch.mean(torch.abs(y_pred - y_true)).item()
@@ -83,7 +102,7 @@ class Trainer:
 
             avg_loss = running_loss_sum / total_samples
             avg_mae = running_mae_sum / total_samples
-            print(f"Epoch [{epoch}/{self.epochs}] Training — Avg Loss: {avg_loss:.4f}, Avg MAE: {avg_mae:.4f}")
+            print(f"Epoch [{epoch}/{epochs}] Training — Avg Loss: {avg_loss:.4f}, Avg MAE: {avg_mae:.4f}")
 
             # validation + scheduler + checkpointing
             if epoch % self.eval_interval == 0:
@@ -102,4 +121,4 @@ class Trainer:
 
         # final checkpoint
         if self.checkpoint_dir is not None:
-            self.save_checkpoint(self.epochs, tag="final")
+            self.save_checkpoint(epochs, tag="final")
