@@ -36,7 +36,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc"):
         # Unfreeze only the final fully-connected (regression) layer
         for param in model.fc.parameters():
             param.requires_grad = True
-        print(" Training only the final fully-connected layer (fc). Backbone frozen.")
+        print("Training only the final fully-connected layer (fc). Backbone frozen.")
 
     elif mode == "last_block":
         # Freeze all layers first
@@ -47,10 +47,10 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc"):
             param.requires_grad = True
         for param in model.fc.parameters():
             param.requires_grad = True
-        print("🧩 Training layer4 + fc. Earlier backbone layers frozen.")
+        print("Training layer4 + fc. Earlier backbone layers frozen.")
 
     elif mode == "all":
         # Unfreeze everything
         for param in model.parameters():
             param.requires_grad = True
-        print("🔓 Unfreezing all layers for full fine-tuning.")
+        print("Unfreezing all layers for full fine-tuning.")

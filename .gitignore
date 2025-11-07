@@ -322,7 +322,12 @@ outputs/
 diabetic_retinopathy/data/IDRID_dataset/
 
 #checkpoints
+# .gitignore
 checkpoints/
+**/checkpoints/
+*.pt
+*.pth
+*.ckpt
 
 # DS_Store
 .DS_Store 
