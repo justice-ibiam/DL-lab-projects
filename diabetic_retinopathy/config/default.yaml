@@ -1,6 +1,6 @@
 defaults:
   - dataset: idrid
-  - model: basic_cnn
+  - model: transfer_model
   - _self_
 # Training
 epochs: 250
