@@ -1,3 +1,6 @@
+import sys, os
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import hydra
 import torch
 from datasets import get_dataset
@@ -29,9 +32,14 @@ def main(cfg):
                       val_evaluator,
                       device) #s
 
-    trainer.train(train_layers="fc", lr=1e-3, epochs=5)
-    trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    trainer.train(train_layers="all", lr=1e-6, epochs=5)
+    trainer.train_pipeline(
+        pretrain_lr=1e-3,
+        pretrain_epochs=5,
+        finetune_lr=1e-5,
+        finetune_epochs=10,
+        unfreeze_epoch=5
+    )
+
 
 
 
