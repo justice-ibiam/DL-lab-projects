@@ -6,13 +6,12 @@ from torchvision import models, transforms, datasets
 from torch.utils.data import DataLoader
 
 
-def get_resnet50_model(num_outputs=1, pretrained=True):
+def get_resnet50_model(num_outputs=5, pretrained=True):
     model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2 if pretrained else None)
     in_features = model.fc.in_features
-    model.fc = nn.Linear(in_features, num_outputs)
+    model.fc = nn.Linear(in_features, num_outputs-1)
     return model
 
-import torch.nn as nn
 
 def set_trainable_layers(model: nn.Module, mode: str = "fc"):
     """
@@ -54,3 +53,24 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc"):
         for param in model.parameters():
             param.requires_grad = True
         print("Unfreezing all layers for full fine-tuning.")
+
+
+def coral_loss(logits, labels, device):
+    # logits: [B, num_classes - 1]
+    # labels: [B] or [B, 1], each an integer {0,...,K-1}
+    num_classes = logits.size(1) + 1
+    levels = torch.arange(num_classes - 1, device=device).float().unsqueeze(0)
+    labels = labels.unsqueeze(1)
+    target = (labels > levels).float()
+    log_p = torch.log(torch.sigmoid(logits))
+    log_1_p = torch.log(1 - torch.sigmoid(logits))
+    loss = -(target * log_p + (1 - target) * log_1_p).mean()
+    return loss
+
+def predict_ordinal(logits):
+    """
+    Converts model logits -> ordinal class predictions.
+    """
+    probs = torch.sigmoid(logits)
+    preds = torch.sum(probs > 0.5, dim=1)
+    return preds

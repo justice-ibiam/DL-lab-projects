@@ -16,6 +16,8 @@ class IDRID(Dataset):
         self.label_file= os.path.join(cfg.dataset.path,"labels",f"{( "test" if self.split == "test" else "train")}.csv")
         self.image_size = cfg.dataset.image_size
 
+        
+
         self.data = pd.read_csv(self.label_file)
 
         #parameters for Ben Graham preprocessing

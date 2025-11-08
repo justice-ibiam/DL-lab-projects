@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import os
-from models.resnet50.utils import set_trainable_layers
+from models.resnet50.utils import set_trainable_layers, coral_loss, predict_ordinal
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
         self.cfg = cfg
@@ -15,19 +15,21 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = getattr(cfg, 'epochs', 50)
 
+        # Separate LR for FC vs backbone (if desired)
         self.optimizer = torch.optim.AdamW([
-                                        {"params": [p for n, p in model.named_parameters() if "fc" in n], "lr": 1e-3},
-                                        {"params": [p for n, p in model.named_parameters() if "fc" not in n], "lr": 1e-5}
-                                    ], weight_decay=1e-4)
-        self.criterion = nn.MSELoss() #turning it into regression problem
+            {"params": [p for n, p in model.named_parameters() if "fc" in n], "lr": 1e-3},
+            {"params": [p for n, p in model.named_parameters() if "fc" not in n], "lr": 1e-5}
+        ], weight_decay=1e-4)
+
+        self.criterion = coral_loss  # use ordinal loss
 
         if getattr(cfg, "use_scheduler", False):
-             self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-                 self.optimizer, mode="min", factor = 0.5, patience=3
-             )
+            self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+                self.optimizer, mode="min", factor=0.5, patience=3
+            )
         else:
             self.scheduler = None
-        
+
         self.grad_clip = getattr(cfg, "grad_clip", None)
         self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
         self.best_val_mae = float("inf")
@@ -45,10 +47,9 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
-
+    def train(self, train_layers="fc", lr=5e-4, epochs=10, unfreeze_epoch=5):
+        # Freeze/unfreeze logic
         set_trainable_layers(self.model, train_layers)
-
         optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
 
         for epoch in range(1, epochs + 1):
@@ -57,41 +58,33 @@ class Trainer:
             running_mae_sum = 0.0
             total_samples = 0
 
+            # Unfreeze backbone after a few epochs
             if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
+                print(f"Unfreezing backbone layers at epoch {epoch}")
+                set_trainable_layers(self.model, "all")
                 optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
-            if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
-              
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
-                # ensure labels are floats shaped [B,1]
-                y_true = y_true.float().to(self.device)/4.0
-                y_true = y_true.view(-1)
+                y_true = y_true.long().to(self.device)  # ✅ ordinal targets: 0–4
 
                 optimizer.zero_grad()
-                y_pred = self.model(x)
-                y_pred = y_pred.view(-1)
+                y_pred = self.model(x)  # shape [B, 4]
 
-
-                loss = self.criterion(y_pred, y_true)
+                # Compute CORAL loss
+                loss = self.criterion(y_pred, y_true, self.device)
                 loss.backward()
 
-                # optional gradient clipping
                 if self.grad_clip is not None:
                     torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
 
                 optimizer.step()
 
-                batch_size = y_true.size(0)
-                batch_mae = torch.mean(torch.abs(y_pred - y_true)).item()
+                # Compute batch MAE (on predicted class indices)
+                preds = predict_ordinal(y_pred)
+                batch_mae = torch.mean(torch.abs(preds.float() - y_true.float())).item()
 
+                batch_size = y_true.size(0)
                 running_loss_sum += loss.item() * batch_size
                 running_mae_sum += batch_mae * batch_size
                 total_samples += batch_size
@@ -100,25 +93,25 @@ class Trainer:
                     print(f"Epoch [{epoch}/{self.epochs}], Step [{step}/{len(self.train_loader)}], "
                           f"Batch Loss: {loss.item():.4f}, Batch MAE: {batch_mae:.4f}")
 
+            # Epoch averages
             avg_loss = running_loss_sum / total_samples
             avg_mae = running_mae_sum / total_samples
             print(f"Epoch [{epoch}/{epochs}] Training — Avg Loss: {avg_loss:.4f}, Avg MAE: {avg_mae:.4f}")
 
-            # validation + scheduler + checkpointing
+            # Validation and checkpointing
             if epoch % self.eval_interval == 0:
                 val_metrics = self.evaluator.eval()
                 val_mae = val_metrics["val_mae"]
                 val_loss = val_metrics["val_loss"]
 
-                # scheduler step (if ReduceLROnPlateau)
                 if self.scheduler is not None:
                     self.scheduler.step(val_loss)
 
-                # save best by MAE
                 if self.checkpoint_dir is not None and val_mae < self.best_val_mae:
                     self.best_val_mae = val_mae
                     self.save_checkpoint(epoch, tag="best")
 
-        # final checkpoint
+        # Final checkpoint
         if self.checkpoint_dir is not None:
             self.save_checkpoint(epochs, tag="final")
+
