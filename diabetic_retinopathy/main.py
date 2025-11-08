@@ -34,7 +34,7 @@ def main(cfg):
     trainer.train(train_layers="all", lr=1e-6, epochs=5)
     
 
-    run_eval(cfg, model, device)
+    # run_eval(cfg, model, device)
 
 
 
