@@ -2,7 +2,6 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import torchvision
-from torchsummary import summary
 from torchvision import datasets, transforms, models
 from torch.utils.data import TensorDataset, DataLoader, random_split
 import numpy as np
@@ -25,6 +24,7 @@ class TransferModel(nn.Module):
         self.global_pool = nn.AdaptiveAvgPool2d((1, 1))
         self.dropout = nn.Dropout(p=0.25) #only for training -> remember to set model.train() or model.eval()
         self.classifier = nn.Linear(1280, 5) #labels 0 ... 4 -> 5 output features
+        self.last_conv_layer = self.feature_extractor[-1][0]
 
     def forward(self, x):
         x = self.feature_extractor(x)
