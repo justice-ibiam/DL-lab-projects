@@ -81,6 +81,7 @@ def gradcam(cfg):
     cam = cam.cpu().detach().numpy()
 
     img_np = image_denorm.permute(1, 2, 0).cpu().numpy()
+    img_np = (img_np - img_np.min()) / (img_np.max() - img_np.min())
     plt.imshow(img_np)
     plt.imshow(cam, cmap="jet", alpha=0.5)
     plt.axis("off")
