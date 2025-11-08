@@ -32,10 +32,10 @@ def gradcam(cfg):
         raise ValueError("Image is not a tensor!")
 
     # Model
-    #ckpt_path = "checkpoints/ckpt_best_epoch42.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
-    #checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    ckpt_path = "checkpoints/ckpt_best_epoch42.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
-    #model.load_state_dict(checkpoint["model_state"])
+    model.load_state_dict(checkpoint["model_state"])
     model.eval()
 
     # Hooks
@@ -51,7 +51,7 @@ def gradcam(cfg):
         gradients = grad_output[0]
 
     # last concolutional layer
-    target_layer = model.last_conv_layer
+    target_layer = model.conv_layers[-1].conv_2
     target_layer.register_forward_hook(forward_hook)
     target_layer.register_backward_hook(backward_hook)
 
@@ -59,8 +59,8 @@ def gradcam(cfg):
    
     output = model(input_tensor)
     print("Output shape:", output.shape)
-    pred_class = output.argmax(dim=1).item()
-    score = output[0, pred_class]
+    pred_class = output#.argmax(dim=1).item()
+    score = output[0]#, pred_class]
     pred_value = score.item()
     print("Predicted value:", pred_value)
 
