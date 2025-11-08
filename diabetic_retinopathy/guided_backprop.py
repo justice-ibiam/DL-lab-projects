@@ -29,7 +29,7 @@ def main(cfg):
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
 
-    # guided backpropagagion
+    # guided backpropagation
     replace_relu_with_guided_relu(model)
     gradients = guided_backprop(model, input_tensor)
     visualize_guided_backprop(gradients, input_tensor[0])
@@ -44,8 +44,8 @@ class GuidedReLU(torch.autograd.Function):
     def backward(ctx, grad_output):
         input, = ctx.saved_tensors
         grad_input = grad_output.clone()
-        grad_input[input <= 0] = 0       # klassisches ReLU backward
-        grad_input[grad_output <= 0] = 0  # Guided Backprop Modification
+        grad_input[input <= 0] = 0      
+        grad_input[grad_output <= 0] = 0  
         return grad_input
     
 def replace_relu_with_guided_relu(model):
@@ -60,16 +60,16 @@ def guided_backprop(model, input_tensor):
     # Forward
     output = model(input_tensor)
 
-    # Score für binäre Klassifikation
+    
     score = output[0]
 
     # Backward
     model.zero_grad()
     score.backward()
 
-    # Gradienten extrahieren
+    # Gradients
     gradients = input_tensor.grad[0].cpu().numpy()  # [C,H,W]
-    gradients = np.maximum(gradients, 0)           # nur positive Werte
+    gradients = np.maximum(gradients, 0)           
     gradients = gradients / (gradients.max() + 1e-8)
     gradients = np.transpose(gradients, (1, 2, 0))  # H,W,C
 
