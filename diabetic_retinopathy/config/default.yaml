@@ -1,6 +1,6 @@
 defaults:
   - dataset: idrid
-  - model: basic_cnn
+  - model: resnet50
   - _self_
 # Training
 epochs: 10
