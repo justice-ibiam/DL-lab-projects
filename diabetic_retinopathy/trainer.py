@@ -45,7 +45,7 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
+    def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5, tag="best"):
 
         set_trainable_layers(self.model, train_layers)
 
@@ -62,13 +62,7 @@ class Trainer:
                 set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
                 optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
 
-            if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
               
-
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
                 # ensure labels are floats shaped [B,1]
@@ -117,8 +111,8 @@ class Trainer:
                 # save best by MAE
                 if self.checkpoint_dir is not None and val_mae < self.best_val_mae:
                     self.best_val_mae = val_mae
-                    self.save_checkpoint(epoch, tag="best")
+                    self.save_checkpoint(epoch, tag)
 
         # final checkpoint
         if self.checkpoint_dir is not None:
-            self.save_checkpoint(epochs, tag="final")
+            self.save_checkpoint(epochs, tag= tag+"_final")

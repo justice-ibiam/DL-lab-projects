@@ -12,4 +12,7 @@ weight_decay: 1e-5 #new
 use_scheduler: True
 grad_clip: 1.0
 checkpoint_dir: "checkpoints"
-
+model:
+  name: resnet50
+  num_outputs: 1
+  model_type: regression
