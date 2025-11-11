@@ -9,7 +9,7 @@ def get_model(cfg):
     elif cfg.model.name=='OwnCNN':
         model = OwnCNN(cfg.model)
     elif cfg.model.name == 'resnet50':
-        model = get_resnet50_model(cfg.model.num_outputs, cfg.model.pretrained)
+        model = get_resnet50_model(cfg)
     else: 
         raise ValueError(f'Model "{cfg.model.name}" unknown')
 

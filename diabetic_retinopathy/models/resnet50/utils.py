@@ -6,10 +6,25 @@ from torchvision import models, transforms, datasets
 from torch.utils.data import DataLoader
 
 
-def get_resnet50_model(num_outputs=1, pretrained=True):
-    model = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2 if pretrained else None)
+def get_resnet50_model(cfg):
+    """Return a ResNet50 model with optional dropout before the final layer."""
+    dropout_rate = getattr(cfg.model, "dropout_rate", 0.0)  # default 0 if not set
+    pretrained = getattr(cfg.model, "pretrained", True)
+    num_outputs = getattr(cfg.model, "num_outputs", 1)
+
+    model = models.resnet50(
+        weights=models.ResNet50_Weights.IMAGENET1K_V1 if pretrained else None
+    )
     in_features = model.fc.in_features
-    model.fc = nn.Linear(in_features, num_outputs)
+
+    if dropout_rate > 0:
+        model.fc = nn.Sequential(
+            nn.Dropout(p=dropout_rate),
+            nn.Linear(in_features, num_outputs)
+        )
+    else:
+        model.fc = nn.Linear(in_features, num_outputs)
+
     return model
 
 import torch.nn as nn

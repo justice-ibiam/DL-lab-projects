@@ -18,8 +18,6 @@ def main(cfg):
     # allow Hydra config objects to be unpickled
     torch.serialization.add_safe_globals([DictConfig, ContainerMetadata])
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    # Load checkpoint if provided
-    checkpoint_path = getattr(cfg, "checkpoint_dir", None)
     model = get_model(cfg)
     model.to(device)
 
