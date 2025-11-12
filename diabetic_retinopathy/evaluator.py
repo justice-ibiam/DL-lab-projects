@@ -18,6 +18,7 @@ class Evaluator:
         total_mae = 0.0
         within1_total = 0
         total_samples = 0
+        binary_total = 0
 
         for x, y_true in self.eval_loader:
             x = x.to(self.device)
@@ -40,7 +41,11 @@ class Evaluator:
             # Compute accuracy
             #preds = torch.argmax(y_pred, dim=1)
             preds = torch.round(y_pred).long().clamp(0, 4) # for regression
-            within1_total += (torch.abs(preds - y_true.long()) <= 1).sum().item()
+            within1_total += (torch.abs(preds - y_true.long()) <= 0.5).sum().item()# changed to real accuracy
+            binary_total += (((y_true <= 1) & (preds <= 1)) | ((y_true > 1) & (preds > 1))).sum().item()
+
+            
+
             total_samples += batch_size
 
 
@@ -48,6 +53,7 @@ class Evaluator:
         avg_loss = total_loss / total_samples
         avg_mae  = total_mae / total_samples
         within1_acc = 100*within1_total /total_samples
+        binary_acc = 100*binary_total /total_samples     
 
-        print(f"[Validation] Loss: {avg_loss:.4f}, MAE: {avg_mae:.4f}, Within-1 Acc: {within1_acc:.2f}%")
+        print(f"[Validation] Loss: {avg_loss:.4f}, MAE: {avg_mae:.4f}, Acc: {within1_acc:.2f}%, binary_acc, {binary_acc:.2f}%")
         return {"val_loss": avg_loss, "val_mae": avg_mae, "within1_acc": within1_acc}
