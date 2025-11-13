@@ -1,6 +1,6 @@
 name: IDRID
 path: /home/data/IDRID_dataset/
-batch_size: 110
+batch_size: 55
 image_size: 256
 aug_rot_angle: 15
 
