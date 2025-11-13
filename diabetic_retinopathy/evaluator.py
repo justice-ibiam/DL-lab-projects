@@ -8,7 +8,7 @@ class Evaluator:
         self.eval_loader = eval_loader
         self.model = model
         self.device = device
-        self.criterion = nn.BCELoss() #binary
+        self.criterion = nn.BCEWithLogitsLoss() #binary
 
     @torch.no_grad()
     

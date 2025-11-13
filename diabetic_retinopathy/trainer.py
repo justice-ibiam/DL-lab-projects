@@ -14,10 +14,11 @@ class Trainer:
         self.epochs = cfg.epochs
 
         self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-        self.criterion = nn.BCELoss() #turning it into binary classification problem
+        self.criterion = nn.BCEWithLogitsLoss() #turning it into binary classification problemith
 
     def train(self):
         self.model.train()
+        print('Criterion reduction:', self.criterion.reduction)
 
         for epoch in range(self.epochs):
             running_loss = 0.0  
