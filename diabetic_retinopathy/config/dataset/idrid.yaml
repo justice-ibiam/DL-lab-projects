@@ -1,6 +1,6 @@
 name: IDRID
 path: /home/data/IDRID_dataset/
-batch_size: 55
+batch_size: 66 #train-split/5, 32 was making the loss fluctuate much, i think
 image_size: 256
 aug_rot_angle: 15
 
