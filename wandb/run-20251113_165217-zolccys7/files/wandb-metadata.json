@@ -1,0 +1,43 @@
+{
+  "os": "macOS-15.6.1-arm64-arm-64bit",
+  "python": "CPython 3.12.7",
+  "startedAt": "2025-11-13T15:52:17.082658Z",
+  "args": [
+    "dataset.path=/Users/justicealuu/dl-lab-25w-team07/diabetic_retinopathy/data/IDRID_dataset",
+    "model=densenet121",
+    "model.dropout_rate=0.0",
+    "model.num_outputs=1"
+  ],
+  "program": "/Users/justicealuu/dl-lab-25w-team07/diabetic_retinopathy/main.py",
+  "codePath": "diabetic_retinopathy/main.py",
+  "codePathLocal": "diabetic_retinopathy/main.py",
+  "git": {
+    "remote": "https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git",
+    "commit": "c1617e0e8bb0053017df1984fc36f9d9796f70a0"
+  },
+  "email": "justiceibiam@gmail.com",
+  "root": "/Users/justicealuu/dl-lab-25w-team07",
+  "host": "Justices-MacBook-Pro.local",
+  "executable": "/Users/justicealuu/dl-lab-25w-team07/dl_lab/bin/python3",
+  "cpu_count": 8,
+  "cpu_count_logical": 8,
+  "disk": {
+    "/": {
+      "total": "245107195904",
+      "used": "227646316544"
+    }
+  },
+  "memory": {
+    "total": "17179869184"
+  },
+  "apple": {
+    "name": "Apple M1",
+    "ecpuCores": 4,
+    "pcpuCores": 4,
+    "gpuCores": 8,
+    "memoryGb": 16,
+    "swapTotalBytes": "16106127360",
+    "ramTotalBytes": "17179869184"
+  },
+  "writerId": "3mpwudekvirm3ltiug8yz7bbz8cy66ki"
+}

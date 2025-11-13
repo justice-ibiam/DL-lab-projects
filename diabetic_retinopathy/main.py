@@ -29,7 +29,7 @@ def main(cfg):
                       val_evaluator,
                       device) #s
 
-    trainer.train(train_layers="fc", lr=1e-3, epochs=5)
+    trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
     trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
     trainer.train(train_layers="all", lr=1e-6, epochs=5)
     

@@ -3,7 +3,8 @@ import torch.nn as nn
 import torch.optim as optim
 import os
 import wandb
-from models.resnet50.utils import set_trainable_layers
+from models.densenet121.utils import set_trainable_layers
+
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
         self.cfg = cfg
@@ -84,15 +85,8 @@ class Trainer:
 
             if epoch == unfreeze_epoch:
                 print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
-            if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
-              
+                set_trainable_layers(self.model, train_layers)  
+                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)            
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
@@ -101,6 +95,7 @@ class Trainer:
                 y_true = y_true.view(-1)
 
                 optimizer.zero_grad()
+
                 y_pred = self.model(x)
                 y_pred = y_pred.view(-1)
 
@@ -155,6 +150,6 @@ class Trainer:
 
         # final checkpoint
         if self.checkpoint_dir is not None:
-            self.save_checkpoint(epochs, tag="final")
+            self.save_checkpoint(epochs, tag="dense121_final")
 
     wandb.finish()
