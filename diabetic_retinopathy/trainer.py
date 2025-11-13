@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import os
+import wandb
 from models.resnet50.utils import set_trainable_layers
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
@@ -10,6 +11,11 @@ class Trainer:
         self.model = model
         self.evaluator = evaluator
         self.device = device
+        self.model_name = cfg.model.name
+        self.batch_size = cfg.dataset.batch_size
+        self.dropout_rate = cfg.model.dropout_rate
+        self.weight_decay = cfg.weight_decay
+        self.batch_size
 
         self.log_interval = cfg.log_interval
         self.eval_interval = cfg.eval_interval
@@ -50,6 +56,25 @@ class Trainer:
         set_trainable_layers(self.model, train_layers)
 
         optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
+
+
+        # Initialize Weights and Biases 
+        wandb.init(
+            project="diabetic-retinopathy",
+            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
+            config={
+                "epochs": epochs,
+                "learning_rate": lr,
+                "model": self.model_name,
+                "dropout_rate": self.dropout_rate,
+                "weight_decay": self.weight_decay,
+                "batch_size": self.batch_size,
+                "loss": "MSELoss",
+                "optimizer": "Adam"
+            }
+        )
+
+        print(f"\n Training {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
 
         for epoch in range(1, epochs + 1):
             self.model.train()
@@ -109,6 +134,15 @@ class Trainer:
                 val_metrics = self.evaluator.eval()
                 val_mae = val_metrics["val_mae"]
                 val_loss = val_metrics["val_loss"]
+                        # --- Log metrics to Weights & Biases ---
+                wandb.log({
+                    "train_loss": avg_loss,
+                    "val_mse": val_loss,
+                    "val_mae": val_mae,
+                    "within1_accuracy": val_metrics['within1_acc'],
+                    "epoch": epoch
+                })
+
 
                 # scheduler step (if ReduceLROnPlateau)
                 if self.scheduler is not None:
@@ -122,3 +156,5 @@ class Trainer:
         # final checkpoint
         if self.checkpoint_dir is not None:
             self.save_checkpoint(epochs, tag="final")
+
+    wandb.finish()
