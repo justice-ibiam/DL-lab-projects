@@ -3,7 +3,7 @@ import torch.nn as nn
 import torch.optim as optim
 import os
 import wandb
-from models.densenet121.utils import set_trainable_layers
+from models.efficient_net_b0.utils import set_trainable_layers
 
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
@@ -150,6 +150,6 @@ class Trainer:
 
         # final checkpoint
         if self.checkpoint_dir is not None:
-            self.save_checkpoint(epochs, tag="dense121_final")
+            self.save_checkpoint(epochs, tag="efficientnet_b0_final")
 
     wandb.finish()

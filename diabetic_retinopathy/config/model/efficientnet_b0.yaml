@@ -1,0 +1,4 @@
+name: efficientnet_b0
+num_outputs: 1
+pretrained: True
+dropout_rate: 0.0
