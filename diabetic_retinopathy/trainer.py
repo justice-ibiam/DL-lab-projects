@@ -19,7 +19,7 @@ class Trainer:
                                         {"params": [p for n, p in model.named_parameters() if "fc" in n], "lr": 1e-3},
                                         {"params": [p for n, p in model.named_parameters() if "fc" not in n], "lr": 1e-5}
                                     ], weight_decay=1e-4)
-        self.criterion = nn.MSELoss() #turning it into regression problem
+        self.criterion = nn.BCEWithLogitsLoss() #turning it into regression problem
 
         if getattr(cfg, "use_scheduler", False):
              self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
@@ -47,7 +47,7 @@ class Trainer:
 
     def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
 
-        set_trainable_layers(self.model, train_layers)
+       #set_trainable_layers(self.model, train_layers)
 
         optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
 
@@ -57,22 +57,22 @@ class Trainer:
             running_mae_sum = 0.0
             total_samples = 0
 
-            if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
+            #if epoch == unfreeze_epoch:
+             #   print(f" Unfreezing backbone layers at epoch {epoch}")
+              #  set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
+               # optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
 
-            if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
+            #if epoch == unfreeze_epoch:
+             #   print(f" Unfreezing backbone layers at epoch {epoch}")
+              #  set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
+               # optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
 
               
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
                 # ensure labels are floats shaped [B,1]
-                y_true = y_true.float().to(self.device)/4.0
+                #y_true = y_true.float().to(self.device)/4.0
                 y_true = y_true.view(-1)
 
                 optimizer.zero_grad()
@@ -107,8 +107,7 @@ class Trainer:
             # validation + scheduler + checkpointing
             if epoch % self.eval_interval == 0:
                 val_metrics = self.evaluator.eval()
-                val_mae = val_metrics["val_mae"]
-                val_loss = val_metrics["val_loss"]
+                val_loss, val_mae = val_metrics
 
                 # scheduler step (if ReduceLROnPlateau)
                 if self.scheduler is not None:

@@ -4,7 +4,7 @@ import pandas as pd
 from torch.utils.data import Dataset
 from torchvision import transforms
 from PIL import Image
-#from preprocessing.ben_graham_preprocessing import ben_graham_preprocess
+from preprocessing.ben_graham_preprocessing import ben_graham_preprocess
 
 
 
@@ -19,10 +19,10 @@ class IDRID(Dataset):
         self.data = pd.read_csv(self.label_file)
 
         #parameters for Ben Graham preprocessing
-        #self.sigmaX = cfg.dataset.sigmaX
-        #self.alpha = cfg.dataset.alpha
-        #self.beta = cfg.dataset.beta
-        #self.gamma = cfg.dataset.gamma
+        self.sigmaX = cfg.dataset.sigmaX
+        self.alpha = cfg.dataset.alpha
+        self.beta = cfg.dataset.beta
+        self.gamma = cfg.dataset.gamma
 
 
 
@@ -47,13 +47,14 @@ class IDRID(Dataset):
     def __getitem__(self, index):
         image_name = self.data.iloc[index]['Image name']
         label = int(self.data.iloc[index]['Retinopathy grade'])
+        label = 0 if label < 2 else 1
 
         if not image_name.lower().endswith(('.jpg', '.jpeg', '.png', '.tif')):
             image_name += '.jpg' 
               
         image_path = os.path.join(self.image_dir, image_name)
         image  = Image.open(image_path).convert("RGB")
-        #image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
+        image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
         image = self.transform(image)
         label = torch.tensor(label, dtype=torch.float)
         return image,label
