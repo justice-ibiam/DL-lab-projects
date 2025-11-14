@@ -4,7 +4,7 @@ from PIL import Image
 import numpy as np
 
 
-def ben_graham_preprocessing(
+def ben_graham_preprocess(
         pil_img,
         sigma=2,
         alpha=1.2,
