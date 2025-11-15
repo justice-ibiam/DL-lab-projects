@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import os
-from models.resnet50.utils import set_trainable_layers
+from models.resnet50.utils import set_trainable_layers 
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
         self.cfg = cfg
