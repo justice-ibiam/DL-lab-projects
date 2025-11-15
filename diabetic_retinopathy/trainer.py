@@ -73,7 +73,7 @@ class Trainer:
                 x = x.to(self.device)
                 # ensure labels are floats shaped [B,1]
                 #y_true = y_true.float().to(self.device)/4.0
-                y_true = y_true.view(-1)
+                y_true = y_true.float.view(-1).to(self.device)
 
                 optimizer.zero_grad()
                 y_pred = self.model(x)

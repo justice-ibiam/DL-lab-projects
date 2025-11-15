@@ -17,7 +17,6 @@ def main(cfg):
     # Get Datasets
     
     train_dataset, train_dataloader = get_dataset(cfg, split='train')
-    train_dataloader.to(device)
     all_labels = [] #check if splitting labels worked
     for _, y in train_dataloader:
         all_labels.append(y)
