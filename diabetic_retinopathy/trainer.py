@@ -47,7 +47,7 @@ class Trainer:
 
     def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
 
-       #set_trainable_layers(self.model, train_layers)
+        set_trainable_layers(self.model, train_layers)
 
         optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
 

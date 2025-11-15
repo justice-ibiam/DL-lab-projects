@@ -31,7 +31,8 @@ class Evaluator:
 
             # Compute accuracy
             #preds = torch.argmax(y_pred, dim=1)
-            preds = (y_pred > 0.5).long().squeeze() # because it is binary
+            probs = torch.sigmoid(y_pred)  
+            preds = (probs > 0.5).long().squeeze() # because it is binary
             correct += (preds == y_true).sum().item()
             total += y_true.size(0)
 

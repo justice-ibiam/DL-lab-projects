@@ -1,4 +1,4 @@
 name: BasicCNN
-depth: 4
+depth: 2
 kernel_size: 5
 num_classes: 5

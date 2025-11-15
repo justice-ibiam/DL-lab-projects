@@ -1,5 +1,6 @@
 import torch.nn as nn
 import torch.nn.functional as F
+import torch
 
 
 class BasicCNN(nn.Module):
@@ -14,14 +15,13 @@ class BasicCNN(nn.Module):
 
         self.conv_layers = nn.ModuleList(conv_layers)
 
-        self.lin_1 = nn.Linear(4 * 2 ** self.depth, 32)
+        self.lin_1 = nn.Linear(4 * (2 ** self.depth), 32)
         self.lin_2 = nn.Linear(32, 8)
         self.lin_3 = nn.Linear(8, self.num_classes - 1)
 
     def forward(self, x):
         for layer in self.conv_layers:
             x = layer(x)
-
         # Global Average Pooling
         x = x.mean(dim=(-1, -2))
 
