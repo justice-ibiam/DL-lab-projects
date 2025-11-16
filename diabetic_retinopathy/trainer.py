@@ -15,10 +15,7 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = getattr(cfg, 'epochs', 50)
 
-        self.optimizer = torch.optim.AdamW([
-                                        {"params": [p for n, p in model.named_parameters() if "fc" in n], "lr": 1e-3},
-                                        {"params": [p for n, p in model.named_parameters() if "fc" not in n], "lr": 1e-5}
-                                    ], weight_decay=1e-4)
+        self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
         self.criterion = nn.BCEWithLogitsLoss() #turning it into regression problem
 
         if getattr(cfg, "use_scheduler", False):
@@ -45,37 +42,20 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
+    def train(self):
 
-        set_trainable_layers(self.model, train_layers)
-
-        optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
-
-        for epoch in range(1, epochs + 1):
+        for epoch in range(1, self.cfg.epochs + 1):
             self.model.train()
             running_loss_sum = 0.0
             running_mae_sum = 0.0
             total_samples = 0
 
-            #if epoch == unfreeze_epoch:
-             #   print(f" Unfreezing backbone layers at epoch {epoch}")
-              #  set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-               # optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
-            #if epoch == unfreeze_epoch:
-             #   print(f" Unfreezing backbone layers at epoch {epoch}")
-              #  set_trainable_layers(self.model, "all")  # or "last_block" if you want partial
-               # optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)
-
-              
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
-                # ensure labels are floats shaped [B,1]
-                #y_true = y_true.float().to(self.device)/4.0
                 y_true = y_true.float().view(-1).to(self.device)
 
-                optimizer.zero_grad()
+                self.optimizer.zero_grad()
                 y_pred = self.model(x)
                 y_pred = y_pred.view(-1)
 
@@ -87,37 +67,34 @@ class Trainer:
                 if self.grad_clip is not None:
                     torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
 
-                optimizer.step()
+                self.optimizer.step()
 
                 batch_size = y_true.size(0)
-                batch_mae = torch.mean(torch.abs(y_pred - y_true)).item()
-
                 running_loss_sum += loss.item() * batch_size
-                running_mae_sum += batch_mae * batch_size
                 total_samples += batch_size
 
                 if step % self.log_interval == 0:
                     print(f"Epoch [{epoch}/{self.epochs}], Step [{step}/{len(self.train_loader)}], "
-                          f"Batch Loss: {loss.item():.4f}, Batch MAE: {batch_mae:.4f}")
+                          f"Batch Loss: {loss.item():.4f}")
 
             avg_loss = running_loss_sum / total_samples
             avg_mae = running_mae_sum / total_samples
-            print(f"Epoch [{epoch}/{epochs}] Training — Avg Loss: {avg_loss:.4f}, Avg MAE: {avg_mae:.4f}")
+            print(f"Epoch [{epoch}/{self.cfg.epochs}] Training — Avg Loss: {avg_loss:.4f}")
 
             # validation + scheduler + checkpointing
             if epoch % self.eval_interval == 0:
                 val_metrics = self.evaluator.eval()
-                val_loss, val_mae = val_metrics
+                val_loss, _ = val_metrics
 
                 # scheduler step (if ReduceLROnPlateau)
                 if self.scheduler is not None:
                     self.scheduler.step(val_loss)
 
                 # save best by MAE
-                if self.checkpoint_dir is not None and val_mae < self.best_val_mae:
-                    self.best_val_mae = val_mae
-                    self.save_checkpoint(epoch, tag="best")
+      #          if self.checkpoint_dir is not None and val_mae < self.best_val_mae:
+       #             self.best_val_mae = val_mae
+        #            self.save_checkpoint(epoch, tag="best")
 
         # final checkpoint
         if self.checkpoint_dir is not None:
-            self.save_checkpoint(epochs, tag="final")
+            self.save_checkpoint(self.cfg.epochs, tag="final")

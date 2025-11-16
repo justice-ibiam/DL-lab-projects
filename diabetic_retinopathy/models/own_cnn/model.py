@@ -14,10 +14,10 @@ class OwnCNN(nn.Module):
             conv_layers.append(ConvBlock(4 * (2 ** i), cfg.kernel_size))
 
         self.conv_layers = nn.ModuleList(conv_layers)
-
+        self.dropout = nn.Dropout(p=0.25)
         self.lin_1 = nn.Linear(4 * 2 ** self.depth, 32)
         self.lin_2 = nn.Linear(32, 8)
-        self.lin_3 = nn.Linear(8, self.num_classes - 1)  # 👈 output one logit per class
+        self.lin_3 = nn.Linear(8, self.num_classes - 1)  
 
     def forward(self, x):
         for layer in self.conv_layers:
@@ -25,11 +25,12 @@ class OwnCNN(nn.Module):
 
         # Global Average Pooling
         x = x.mean(dim=(-1, -2))
+        x = self.dropout(x)
 
         x = F.relu(self.lin_1(x))
         x = F.relu(self.lin_2(x))
         x = self.lin_3(x) 
-        probs = torch.sigmoid(x)
+  #      probs = torch.sigmoid(x)
 
 
         return probs  

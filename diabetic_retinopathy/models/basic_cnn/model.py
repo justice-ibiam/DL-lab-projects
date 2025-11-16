@@ -18,13 +18,14 @@ class BasicCNN(nn.Module):
         self.lin_1 = nn.Linear(4 * (2 ** self.depth), 32)
         self.lin_2 = nn.Linear(32, 8)
         self.lin_3 = nn.Linear(8, self.num_classes - 1)
+        self.dropout = nn.Dropout(p=0.25)
 
     def forward(self, x):
         for layer in self.conv_layers:
             x = layer(x)
         # Global Average Pooling
         x = x.mean(dim=(-1, -2))
-
+        x = self.dropout(x)
         x = self.lin_1(x)
         x = F.relu(x)
 
@@ -32,14 +33,14 @@ class BasicCNN(nn.Module):
         x = F.relu(x)
 
         x = self.lin_3(x)
-        probs = F.sigmoid(x)
-        return probs
+        #probs = F.sigmoid(x)
+        return x
 
 
 class ConvBlock(nn.Module):
     def __init__(self, c_in, kernel_size):
         super().__init__()
-        self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding='same')
+       # self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding='same')
         self.conv_2 = nn.Conv2d(c_in,
                                 2 * c_in,
                                 kernel_size,
@@ -49,8 +50,8 @@ class ConvBlock(nn.Module):
         self.norm = nn.BatchNorm2d(c_in)
 
     def forward(self, x):
-        x = self.conv_1(x)
-        x = F.relu(x)
+      #  x = self.conv_1(x)
+       # x = F.relu(x)
 
         x = self.norm(x)
 

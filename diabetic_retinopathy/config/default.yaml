@@ -1,9 +1,9 @@
 defaults:
   - dataset: idrid
-  - model: resnet50
+  - model: basic_cnn
   - _self_
 # Training
-epochs: 10
+epochs: 30
 lr: 1e-3
 # Logging
 log_interval: 10
