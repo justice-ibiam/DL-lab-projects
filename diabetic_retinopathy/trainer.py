@@ -90,19 +90,19 @@ class Trainer:
                 optimizer.step()
 
                 batch_size = y_true.size(0)
-                batch_mae = torch.mean(torch.abs(y_pred - y_true)).item()
+               # batch_mae = torch.mean(torch.abs(y_pred - y_true)).item()
 
                 running_loss_sum += loss.item() * batch_size
-                running_mae_sum += batch_mae * batch_size
+              #  running_mae_sum += batch_mae * batch_size
                 total_samples += batch_size
 
                 if step % self.log_interval == 0:
                     print(f"Epoch [{epoch}/{self.epochs}], Step [{step}/{len(self.train_loader)}], "
-                          f"Batch Loss: {loss.item():.4f}, Batch MAE: {batch_mae:.4f}")
+                          f"Batch Loss: {loss.item():.4f}")
 
             avg_loss = running_loss_sum / total_samples
             avg_mae = running_mae_sum / total_samples
-            print(f"Epoch [{epoch}/{epochs}] Training — Avg Loss: {avg_loss:.4f}, Avg MAE: {avg_mae:.4f}")
+            print(f"Epoch [{epoch}/{epochs}] Training — Avg Loss: {avg_loss:.4f}")
 
             # validation + scheduler + checkpointing
             if epoch % self.eval_interval == 0:
