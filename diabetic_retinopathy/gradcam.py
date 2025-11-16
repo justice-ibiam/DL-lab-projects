@@ -6,7 +6,7 @@ from datasets import get_dataset
 import hydra
 import numpy as np
 from models import get_model
-from cam import GradCAM
+#from cam import GradCAM
 
 @hydra.main(version_base=None, config_path="config", config_name="default.yaml")
 def gradcam(cfg):
@@ -18,7 +18,7 @@ def gradcam(cfg):
     print("Device:", device)
     
     # dataset
-    test_dataset, _ = get_dataset(cfg, split="test")
+    test_dataset, dataloader = get_dataset(cfg, split="test")
     image, label = test_dataset[0]
     print(f"Loaded first image, label: {label}")
     # denormalisation
