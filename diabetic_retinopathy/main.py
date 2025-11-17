@@ -28,10 +28,10 @@ def main(cfg):
 
 
     # Get Model
-    ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
-    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    #ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    #checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
-    model.load_state_dict(checkpoint["model_state"])
+    #model.load_state_dict(checkpoint["model_state"])
     model.to(device)
 
     # Get Evaluator
