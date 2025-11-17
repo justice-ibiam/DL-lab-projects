@@ -33,14 +33,14 @@ class BasicCNN(nn.Module):
         x = F.relu(x)
 
         x = self.lin_3(x)
-        #probs = F.sigmoid(x)
+        probs = F.sigmoid(x)
         return x
 
 
 class ConvBlock(nn.Module):
     def __init__(self, c_in, kernel_size):
         super().__init__()
-       # self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding='same')
+        self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding='same')
         self.conv_2 = nn.Conv2d(c_in,
                                 2 * c_in,
                                 kernel_size,
@@ -50,8 +50,8 @@ class ConvBlock(nn.Module):
         self.norm = nn.BatchNorm2d(c_in)
 
     def forward(self, x):
-      #  x = self.conv_1(x)
-       # x = F.relu(x)
+        x = self.conv_1(x)
+        x = F.relu(x)
 
         x = self.norm(x)
 
@@ -60,7 +60,7 @@ class ConvBlock(nn.Module):
 
         return x
 
-def set_trainable_layers(model: nn.Module, mode: str = "fc"):
+def set_trainable_layers(model: nn.Module, mode: str = "all"):
     """
     Sets which parts of a ResNet model are trainable.
 
@@ -73,7 +73,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc"):
     """
 
     # Sanity check
-    assert mode in ["fc","all"], f"Unknown mode: {mode}"
+    assert mode in ["fc","all", "last"], f"Unknown mode: {mode}"
 
     if mode == "fc":
         # Freeze everything
@@ -84,7 +84,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc"):
             param.requires_grad = False
         print("Training only the final fully-connected layer (fc). Backbone frozen.")
     
-    elif mode == "last"
+    elif mode == "last":
         for param in model.parameters():
             param.requires_grad = False
         for param in model.lin_3.parameters():

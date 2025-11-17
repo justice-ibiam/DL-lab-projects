@@ -3,7 +3,7 @@ defaults:
   - model: basic_cnn
   - _self_
 # Training
-epochs: 30
+epochs: 100
 lr: 1e-3
 # Logging
 log_interval: 10
