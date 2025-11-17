@@ -3,6 +3,7 @@ import torch.nn as nn
 import torch.optim as optim
 import os
 from models.resnet50.utils import set_trainable_layers 
+from models.basic_cnn.model import set_trainable_layers 
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
         self.cfg = cfg
@@ -43,6 +44,7 @@ class Trainer:
         print(f"Saved checkpoint: {ckpt_path}")
 
     def train(self):
+        #set_trainable_layers(model=self.model, mode="fc")
 
         for epoch in range(1, self.cfg.epochs + 1):
             self.model.train()

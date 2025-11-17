@@ -59,3 +59,39 @@ class ConvBlock(nn.Module):
         x = F.relu(x)
 
         return x
+
+def set_trainable_layers(model: nn.Module, mode: str = "fc"):
+    """
+    Sets which parts of a ResNet model are trainable.
+
+    Args:
+        model (nn.Module): The full ResNet model (from torchvision.models.resnet50).
+        mode (str): One of ["fc", "last_block", "all"]
+            - "fc": Freeze backbone, train only final fully connected layer.
+            - "last_block": Unfreeze only the last residual block (layer4) + fc.
+            - "all": Unfreeze entire model (full fine-tuning).
+    """
+
+    # Sanity check
+    assert mode in ["fc","all"], f"Unknown mode: {mode}"
+
+    if mode == "fc":
+        # Freeze everything
+        for param in model.parameters():
+            param.requires_grad = True
+        # Unfreeze only the final fully-connected (regression) layer
+        for param in model.conv_layers.parameters():
+            param.requires_grad = False
+        print("Training only the final fully-connected layer (fc). Backbone frozen.")
+    
+    elif mode == "last"
+        for param in model.parameters():
+            param.requires_grad = False
+        for param in model.lin_3.parameters():
+            param.requires_grad = True
+
+    elif mode == "all":
+        # Unfreeze everything
+        for param in model.parameters():
+            param.requires_grad = True
+        print("Unfreezing all layers for full fine-tuning.")
