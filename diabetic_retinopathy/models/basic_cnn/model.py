@@ -25,7 +25,7 @@ class BasicCNN(nn.Module):
             x = layer(x)
         # Global Average Pooling
         x = x.mean(dim=(-1, -2))
-        x = self.dropout(x)
+      #  x = self.dropout(x)
         x = self.lin_1(x)
         x = F.relu(x)
 
@@ -33,7 +33,7 @@ class BasicCNN(nn.Module):
         x = F.relu(x)
 
         x = self.lin_3(x)
-        probs = F.sigmoid(x)
+       # probs = F.sigmoid(x)
         return x
 
 
