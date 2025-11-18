@@ -53,7 +53,7 @@ class Evaluator:
         accuracy = correct / total
 
         print(f"[Validation] Loss: {avg_loss:.4f}, Accuracy: {accuracy*100:.2f}%")
-        print(f"TP: {tp}, FP: {fp}%")
-        print(f"FN: {fn}, TN: {tn}%")
+        print(f"TP: {tp}, FP: {fp}")
+        print(f"FN: {fn}, TN: {tn}")
 
         return avg_loss, accuracy
