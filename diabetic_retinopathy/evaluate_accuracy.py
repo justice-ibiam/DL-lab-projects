@@ -12,7 +12,7 @@ def evaluate_accuracy(cfg):
     # for output in right terminal
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     os.chdir(hydra.utils.get_original_cwd())
-    ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #second to last, last one is "checkpoints/ckpt_final_epoch5.pt"
+    ckpt_path = "checkpoints/ckpt_final_epoch10.pt" #second to last, last one is "checkpoints/ckpt_final_epoch5.pt"
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
     model.load_state_dict(checkpoint["model_state"])

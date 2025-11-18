@@ -10,6 +10,7 @@ class Evaluator:
         self.device = device
         self.criterion = nn.BCEWithLogitsLoss()
 
+
     @torch.no_grad()
     
     def eval(self):
@@ -17,6 +18,10 @@ class Evaluator:
         total_loss = 0.0
         correct = 0
         total = 0
+        tp = 0
+        tn = 0
+        fp = 0
+        fn = 0
 
         for step, (x, y_true) in enumerate(self.eval_loader):
             x = x.to(self.device)
@@ -36,13 +41,20 @@ class Evaluator:
             probs = torch.sigmoid(y_pred)   # [B]
             preds = (probs > 0.5).long()    # [B]
 
-            y_true_long = y_true.view(-1).long()  # [B]
+            y_true_long = y_true.view(-1).long()   # [B]
             correct += (preds == y_true_long).sum().item()
+            tp += ((preds == y_true_long) & (y_true_long == 1)).sum().item()
+            tn += ((preds == y_true_long) & (y_true_long == 0)).sum().item()
+            fn += ((preds != y_true_long) & (y_true_long == 1)).sum().item()
+            fp += ((preds != y_true_long) & (y_true_long == 0)).sum().item()
+
             total += y_true_long.size(0)
 
         avg_loss = total_loss / len(self.eval_loader)
         accuracy = correct / total if total > 0 else 0.0
 
         print(f"[Validation] Loss: {avg_loss:.4f}, Accuracy: {accuracy*100:.2f}%")
+        print(f"TP: {tp}, FP: {fp}")
+        print(f"FN: {fn}, TN: {tn}")
         return avg_loss, accuracy
 
