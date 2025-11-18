@@ -1,34 +1,50 @@
 from .idrid.dataset import IDRID
-from torch.utils.data import random_split, DataLoader
+from torch.utils.data import random_split, DataLoader, ConcatDataset, Subset, WeightedRandomSampler
 import torch
+from torchvision import transforms
 
 
-def get_dataset(cfg, split='train'):
-    if cfg.dataset.name == 'IDRID':
-        dataset = IDRID(cfg, split)
-    elif cfg.dataset.name == 'EyePACS':
-        # TODO:
-        raise NotImplementedError
-    else:
-        raise ValueError(f'Dataset "{cfg.dataset.name}" unknown')
-    
+
+def get_dataset(cfg, split='train', target_per_class=300):
+    """
+    Returns dataset and dataloader with class balancing using WeightedRandomSampler.
+    Uses the transforms defined in the IDRID Dataset class.
+    """
+    dataset = IDRID(cfg, split=None)
+    pos_weight = None
+
     if split in ['train', 'eval']:
-        train_size = int(0.8*len(dataset))
+        # Split train/val 80/20
+        train_size = int(0.8 * len(dataset))
         val_size = len(dataset) - train_size
-        generator = torch.Generator().manual_seed(42) 
-        train_dataset, val_dataset = random_split(dataset, [train_size, val_size], generator=generator) 
+        generator = torch.Generator().manual_seed(42)
+        train_dataset, val_dataset = random_split(dataset, [train_size, val_size], generator=generator)
 
         if split == 'train':
             dataset = train_dataset
-            shuffle = True
+            # Compute class weights for WeightedRandomSampler
+            labels = torch.tensor([train_dataset.dataset[i][1] for i in train_dataset.indices])
+            class_counts = torch.bincount(labels.long())
+            class_weights = 1.0 / class_counts.float()
+            pos_weight = class_counts[0]/class_counts[1]
+            sample_weights = class_weights[labels.long()]
+            sampler = WeightedRandomSampler(weights=sample_weights,
+                                            num_samples=len(sample_weights),
+                                            replacement=True)
+            shuffle = False  # sampler handles shuffling
         else:
             dataset = val_dataset
+            sampler = None
             shuffle = False
     else:
+        # Test dataset
+        dataset = IDRID(cfg, split='test')
+        sampler = None
         shuffle = False
+
+    dataloader = DataLoader(dataset,
+                            batch_size=cfg.dataset.batch_size,
+                            shuffle=shuffle,
+                            sampler=sampler)
     
-
-    dataloader = DataLoader(dataset, batch_size=cfg.dataset.batch_size, shuffle=shuffle)
-   
-
-    return dataset, dataloader
+    return dataset, dataloader, pos_weight

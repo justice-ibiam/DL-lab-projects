@@ -4,9 +4,11 @@ import torch.optim as optim
 import os
 import wandb
 from models.efficient_net_b0.utils import set_trainable_layers
+from models.util import set_trainable_layers
+from models.focal_loss.focal_loss import FocalLoss
 
 class Trainer:
-    def __init__(self, cfg, train_loader, model, evaluator, device):
+    def __init__(self, cfg, train_loader, model, evaluator, device, pos_weight):
         self.cfg = cfg
         self.train_loader = train_loader
         self.model = model
@@ -16,28 +18,29 @@ class Trainer:
         self.batch_size = cfg.dataset.batch_size
         self.dropout_rate = cfg.model.dropout_rate
         self.weight_decay = cfg.weight_decay
-        self.batch_size
-
+        self.lr = getattr(cfg, "lr",1e-3)
         self.log_interval = cfg.log_interval
         self.eval_interval = cfg.eval_interval
-        self.epochs = getattr(cfg, 'epochs', 50)
+        self.epochs = getattr(cfg, "epochs", 50)
+        pos_weight = pos_weight.to(self.device)
 
-        self.optimizer = torch.optim.AdamW([
-                                        {"params": [p for n, p in model.named_parameters() if "fc" in n], "lr": 1e-3},
-                                        {"params": [p for n, p in model.named_parameters() if "fc" not in n], "lr": 1e-5}
-                                    ], weight_decay=1e-4)
-        self.criterion = nn.MSELoss() #turning it into regression problem
+        self.criterion = FocalLoss(gamma=2, alpha=0.25)
 
-        if getattr(cfg, "use_scheduler", False):
-             self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
-                 self.optimizer, mode="min", factor = 0.5, patience=3
-             )
-        else:
-            self.scheduler = None
-        
-        self.grad_clip = getattr(cfg, "grad_clip", None)
+
+        self.optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+        self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+                                                                    self.optimizer,
+                                                                    mode="min",
+                                                                    factor=0.5,
+                                                                    patience=3,
+                                                                )
+
+        # self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+        #     self.optimizer, mode="min", factor=0.5, patience=3
+        # ) if getattr(cfg, "use_scheduler", False) else None
+
         self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
-        self.best_val_mae = float("inf")
+        self.best_val_loss = float("inf")
 
     def save_checkpoint(self, epoch, tag="best"):
         if not self.checkpoint_dir:
@@ -52,104 +55,80 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self, train_layers = "fc", lr=5, epochs=10, unfreeze_epoch=5):
-
-        set_trainable_layers(self.model, train_layers)
-
-        optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr)
-
-
-        # Initialize Weights and Biases 
+    def train(self):
         wandb.init(
             project="diabetic-retinopathy",
-            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
-            config={
-                "epochs": epochs,
-                "learning_rate": lr,
-                "model": self.model_name,
-                "dropout_rate": self.dropout_rate,
-                "weight_decay": self.weight_decay,
-                "batch_size": self.batch_size,
-                "loss": "MSELoss",
-                "optimizer": "Adam"
-            }
+            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{self.lr}",
         )
 
-        print(f"\n Training {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
+        print(f"\nTraining {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
 
-        for epoch in range(1, epochs + 1):
+        for epoch in range(1, self.epochs + 1):
+
             self.model.train()
-            running_loss_sum = 0.0
-            running_mae_sum = 0.0
-            total_samples = 0
-
-            if epoch == unfreeze_epoch:
-                print(f" Unfreezing backbone layers at epoch {epoch}")
-                set_trainable_layers(self.model, train_layers)  
-                optimizer = optim.Adam(filter(lambda p: p.requires_grad, self.model.parameters()), lr=lr * 0.1)            
+            running_loss = 0.0
+            running_acc = 0.0
+            total = 0
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
-                # ensure labels are floats shaped [B,1]
-                y_true = y_true.float().to(self.device)/4.0
-                y_true = y_true.view(-1)
-
-                optimizer.zero_grad()
-
-                y_pred = self.model(x)
-                y_pred = y_pred.view(-1)
 
 
-                loss = self.criterion(y_pred, y_true)
+                # Convert severity 0–4 → binary 0/1
+                y_true = (y_true > 0).float().view(-1).to(self.device)
+
+                self.optimizer.zero_grad()
+
+                logits = self.model(x).view(-1)
+                if step == 0:
+                    print("logits mean:", logits.mean().item())
+                    print("logits std:", logits.std().item())
+
+                loss = self.criterion(logits, y_true)
+
                 loss.backward()
+                # print("grad fc3:", self.model.lin_3.weight.grad.abs().mean())
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
+                self.optimizer.step()
 
-                # optional gradient clipping
-                if self.grad_clip is not None:
-                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.grad_clip)
-
-                optimizer.step()
+                # accuracy
+                preds = (torch.sigmoid(logits) > 0.5).float()
+                batch_acc = (preds == y_true).float().mean().item()
 
                 batch_size = y_true.size(0)
-                batch_mae = torch.mean(torch.abs(y_pred - y_true)).item()
-
-                running_loss_sum += loss.item() * batch_size
-                running_mae_sum += batch_mae * batch_size
-                total_samples += batch_size
+                running_loss += loss.item() * batch_size
+                running_acc += batch_acc * batch_size
+                total += batch_size
 
                 if step % self.log_interval == 0:
-                    print(f"Epoch [{epoch}/{self.epochs}], Step [{step}/{len(self.train_loader)}], "
-                          f"Batch Loss: {loss.item():.4f}, Batch MAE: {batch_mae:.4f}")
+                    print(f"Epoch [{epoch}/{self.epochs}] Step [{step}/{len(self.train_loader)}] "
+                          f"Loss: {loss.item():.4f}, Acc: {batch_acc:.4f}")
 
-            avg_loss = running_loss_sum / total_samples
-            avg_mae = running_mae_sum / total_samples
-            print(f"Epoch [{epoch}/{epochs}] Training — Avg Loss: {avg_loss:.4f}, Avg MAE: {avg_mae:.4f}")
+            avg_loss = running_loss / total
+            avg_acc  = running_acc / total
 
-            # validation + scheduler + checkpointing
+            print(f"Epoch {epoch}: Train Loss={avg_loss:.4f}, Train Acc={avg_acc:.4f}")
+
+            # Validation
             if epoch % self.eval_interval == 0:
-                val_metrics = self.evaluator.eval()
-                val_mae = val_metrics["val_mae"]
-                val_loss = val_metrics["val_loss"]
-                        # --- Log metrics to Weights & Biases ---
+                metrics = self.evaluator.eval()
+                val_loss = metrics["val_loss"]
+
                 wandb.log({
-                    "train_loss": avg_loss,
-                    "val_mse": val_loss,
-                    "val_mae": val_mae,
-                    "within1_accuracy": val_metrics['within1_acc'],
-                    "epoch": epoch
-                })
+                    "epoch/train_loss": avg_loss,
+                    "epoch/train_acc": avg_acc,
+                    "epoch/val_loss": val_loss,
+                    **metrics,
+                },
+                step=epoch)
 
-
-                # scheduler step (if ReduceLROnPlateau)
-                if self.scheduler is not None:
+                if self.scheduler:
                     self.scheduler.step(val_loss)
 
-                # save best by MAE
-                if self.checkpoint_dir is not None and val_mae < self.best_val_mae:
-                    self.best_val_mae = val_mae
+                if val_loss < self.best_val_loss:
+                    self.best_val_loss = val_loss
                     self.save_checkpoint(epoch, tag="best")
 
-        # final checkpoint
-        if self.checkpoint_dir is not None:
-            self.save_checkpoint(epochs, tag="efficientnet_b0_final")
+        self.save_checkpoint(self.epochs, tag="final")
+        wandb.finish()
 
-    wandb.finish()

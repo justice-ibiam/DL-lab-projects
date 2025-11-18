@@ -7,49 +7,67 @@ class OwnCNN(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         self.depth = cfg.depth
-        self.num_classes = 5 
+        self.num_classes = cfg.num_classes
+        base = 8
+        self.dropout_rate = getattr(cfg, "dropout_rate", 0.5)
 
-        conv_layers = [nn.Conv2d(3, 4, kernel_size=5, padding='same')]
-        for i in range(self.depth):
-            conv_layers.append(ConvBlock(4 * (2 ** i), cfg.kernel_size))
+        self.base_layer = nn.Sequential(
+            nn.Conv2d(3,base, kernel_size=5,padding=2),
+            nn.BatchNorm2d(base),
+            nn.ReLU(inplace=True)
+        )
+        conv_layers = []
+        c = base
+        for _ in range(self.depth):
+            conv_layers.append(ConvBlock(c, cfg.kernel_size))
+            c *=2
 
-        self.conv_layers = nn.ModuleList(conv_layers)
+        self.conv_layers = nn.Sequential(*conv_layers)
 
-        self.lin_1 = nn.Linear(4 * 2 ** self.depth, 32)
-        self.lin_2 = nn.Linear(32, 8)
-        self.lin_3 = nn.Linear(8, self.num_classes - 1)  # 👈 output one logit per class
+        self.lin_1 = nn.Linear(c, 64)
+        self.lin_2 = nn.Linear(64, 32)
+        self.lin_3 = nn.Linear(32, 1)  # 👈 output one logit per class
+        self.dropout = nn.Dropout(p=self.dropout_rate)
 
     def forward(self, x):
-        for layer in self.conv_layers:
-            x = layer(x)
+        x = self.base_layer(x)
+        x = self.conv_layers(x)
 
         # Global Average Pooling
         x = x.mean(dim=(-1, -2))
 
+
+        # Tanh compression stabilizes logits
+        # x = torch.tanh(x) * 5
+
         x = F.relu(self.lin_1(x))
+        x = self.dropout(x)
         x = F.relu(self.lin_2(x))
+        x = self.dropout(x)
         x = self.lin_3(x) 
-        probs = torch.sigmoid(x)
+        # print(f"model output before sigmoid: {x}")
+        # probs = torch.sigmoid(x)
 
 
-        return probs  
+        return x  
 
 
 class ConvBlock(nn.Module):
     def __init__(self, c_in, kernel_size):
         super().__init__()
-        self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding='same')
+        padding = kernel_size // 2
+        self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding=padding)
+        self.bn1 = nn.BatchNorm2d(c_in)
         self.conv_2 = nn.Conv2d(
             c_in,
             2 * c_in,
             kernel_size,
             stride=2,
-            padding=kernel_size // 2
+            padding=padding
         )
-        self.norm = nn.BatchNorm2d(c_in)
+        self.bn2 = nn.BatchNorm2d(2*c_in)
 
     def forward(self, x):
-        x = F.relu(self.conv_1(x))
-        x = self.norm(x)
-        x = F.relu(self.conv_2(x))
+        x = F.relu(self.bn1(self.conv_1(x)))
+        x = F.relu(self.bn2(self.conv_2(x)))
         return x

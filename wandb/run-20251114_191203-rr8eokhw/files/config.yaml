@@ -1,0 +1,59 @@
+_wandb:
+    value:
+        cli_version: 0.22.3
+        e:
+            rcovwwmgpsu1daw2tad1031m5tvihmkk:
+                args:
+                    - dataset.path=/Users/justicealuu/dl-lab-25w-team07/diabetic_retinopathy/data/IDRID_dataset
+                    - model=efficientnet_b0
+                    - model.dropout_rate=0.0
+                codePath: diabetic_retinopathy/main.py
+                codePathLocal: diabetic_retinopathy/main.py
+                email: justiceibiam@gmail.com
+                executable: /Users/justicealuu/dl-lab-25w-team07/dl_lab/bin/python3
+                git:
+                    commit: 270b4385f4c46e6ef1bdd0e2312435e0d6c3cc14
+                    remote: https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git
+                host: Justices-MacBook-Pro.local
+                os: macOS-15.6.1-arm64-arm-64bit
+                program: /Users/justicealuu/dl-lab-25w-team07/diabetic_retinopathy/main.py
+                python: CPython 3.12.7
+                root: /Users/justicealuu/dl-lab-25w-team07
+                startedAt: "2025-11-14T18:12:03.044581Z"
+                writerId: rcovwwmgpsu1daw2tad1031m5tvihmkk
+        m: []
+        python_version: 3.12.7
+        t:
+            "1":
+                - 1
+                - 41
+                - 50
+                - 51
+            "2":
+                - 1
+                - 41
+                - 50
+                - 51
+            "3":
+                - 13
+                - 16
+            "4": 3.12.7
+            "5": 0.22.3
+            "12": 0.22.3
+            "13": darwin-arm64
+batch_size:
+    value: 32
+dropout_rate:
+    value: 0
+epochs:
+    value: 5
+learning_rate:
+    value: 0.001
+loss:
+    value: MSELoss
+model:
+    value: efficientnet_b0
+optimizer:
+    value: Adam
+weight_decay:
+    value: 1e-05

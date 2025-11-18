@@ -10,11 +10,16 @@ from eval import run_eval
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
 def main(cfg):
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-
+    if torch.cuda.is_available():
+        device = torch.device('cuda')
+    elif torch.mps.is_available():
+        device = torch.device('mps')
+    else:
+        device = torch.device('cpu')
     # Get Datasets
-    train_dataset, train_dataloader = get_dataset(cfg, split='train')
-    eval_dataset, eval_dataloader = get_dataset(cfg, split='eval')
+    train_dataset, train_dataloader, pos_weight = get_dataset(cfg, split='train')
+    eval_dataset, eval_dataloader, _ = get_dataset(cfg, split='eval')
+
 
     # Get Model
     model = get_model(cfg)
@@ -24,15 +29,15 @@ def main(cfg):
     val_evaluator = Evaluator(cfg, eval_dataloader, model, device)
 
     trainer = Trainer(cfg,
-                      train_dataloader,
-                      model,
-                      val_evaluator,
-                      device) #s
+                        train_dataloader,
+                        model,
+                        val_evaluator,
+                        device,
+                        pos_weight) #s
 
-    trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
-    trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    trainer.train(train_layers="all", lr=1e-6, epochs=5)
-    
+    trainer.train()
+
+
 
     # run_eval(cfg, model, device)
 
