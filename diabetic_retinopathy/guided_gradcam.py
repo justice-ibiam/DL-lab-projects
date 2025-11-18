@@ -20,7 +20,7 @@ def guided_gradcam(cfg):
     
     # dataset
     test_dataset, _ = get_dataset(cfg, split="test")
-    image, label = test_dataset[0]
+    image, label = test_dataset[1]
     print(f"Loaded first image, label: {label}")
     # denormalisation
     if isinstance(image, torch.Tensor):
@@ -33,7 +33,7 @@ def guided_gradcam(cfg):
         raise ValueError("Image is not a tensor!")
 
     # Model
-    ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    ckpt_path = "checkpoints/ckpt_final_epoch10.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
     model.load_state_dict(checkpoint["model_state"])

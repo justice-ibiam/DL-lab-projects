@@ -6,7 +6,7 @@ from datasets import get_dataset
 import hydra
 import numpy as np
 from models import get_model
-#from cam import GradCAM
+from cam import GradCAM
 
 @hydra.main(version_base=None, config_path="config", config_name="default.yaml")
 def gradcam(cfg):
@@ -19,7 +19,7 @@ def gradcam(cfg):
     
     # dataset
     test_dataset, dataloader = get_dataset(cfg, split="test")
-    image, label = test_dataset[0]
+    image, label = test_dataset[1]
     print(f"Loaded first image, label: {label}")
     # denormalisation
     if isinstance(image, torch.Tensor):
@@ -32,7 +32,7 @@ def gradcam(cfg):
         raise ValueError("Image is not a tensor!")
 
     # Model
-    ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    ckpt_path = "checkpoints/ckpt_final_epoch10.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
     model.load_state_dict(checkpoint["model_state"])
