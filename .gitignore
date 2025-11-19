@@ -336,3 +336,5 @@ dl_lab/
 
 # Batch file 
 batch.sh/
+
+wandb/
