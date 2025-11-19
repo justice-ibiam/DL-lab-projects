@@ -1,0 +1,22 @@
+{
+  "os": "macOS-15.6.1-arm64-arm-64bit",
+  "python": "CPython 3.12.7",
+  "startedAt": "2025-11-14T18:06:59.218382Z",
+  "args": [
+    "dataset.path=/Users/justicealuu/dl-lab-25w-team07/diabetic_retinopathy/data/IDRID_dataset",
+    "model=efficientnet_b0",
+    "model.dropout_rate=0.0"
+  ],
+  "program": "/Users/justicealuu/dl-lab-25w-team07/diabetic_retinopathy/main.py",
+  "codePath": "diabetic_retinopathy/main.py",
+  "codePathLocal": "diabetic_retinopathy/main.py",
+  "git": {
+    "remote": "https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git",
+    "commit": "270b4385f4c46e6ef1bdd0e2312435e0d6c3cc14"
+  },
+  "email": "justiceibiam@gmail.com",
+  "root": "/Users/justicealuu/dl-lab-25w-team07",
+  "host": "Justices-MacBook-Pro.local",
+  "executable": "/Users/justicealuu/dl-lab-25w-team07/dl_lab/bin/python3",
+  "writerId": "5s12ozwq4n2isxbny2klnazbz54jjytf"
+}
