@@ -47,8 +47,8 @@ class EyePACS(Dataset):
             ])
 
     def __getitem__(self, index):
-        image_name = self.data.iloc[index]['Image name']
-        label = int(self.data.iloc[index]['Retinopathy grade'])
+        image_name = self.data.iloc[index]['filename']
+        label = int(self.data.iloc[index]['label'])
         label = 0 if label < 2 else 1
 
         if not image_name.lower().endswith(('.jpg', '.jpeg', '.png', '.tif')):
