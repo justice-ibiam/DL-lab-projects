@@ -7,7 +7,7 @@ from evaluator import Evaluator
 from eval import run_eval
 from torch.utils.data import ConcatDataset
 from torch.utils.data import DataLoader
-import wandb
+#import wandb
 
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
@@ -16,15 +16,15 @@ def main(cfg):
 
     
 
-    wandb.init(
-        project="dl-lab",
-        name=None,  # None = W&B generiert Namen automatisch
-        config={
-            "lr": 1e-3,
-            "batch_size": 64,
-            "epochs": 10,
-        }
-    )
+#    wandb.init(
+ #       project="dl-lab",
+  #      name=None,  # None = W&B generiert Namen automatisch
+   #     config={
+    #        "lr": 1e-3,
+     #       "batch_size": 64,
+      #      "epochs": 10,
+       # }
+   # )
 
     # Get Dataloaaders
     _, train_dataloader = get_dataset(cfg, split = 'train')
