@@ -14,7 +14,7 @@ class EyePACS(Dataset):
         assert split in ["train", "test", "val"], \
             f"invalid split: {split}"
         self.split = split
-        self.image_dir = os.path.join(cfg.dataset.path,"images", self.split)
+        self.image_dir = os.path.join(cfg.dataset.path, self.split)
         self.label_file= os.path.join(cfg.dataset.path,f"{self.split}.csv")
         self.image_size = cfg.dataset.image_size
 
