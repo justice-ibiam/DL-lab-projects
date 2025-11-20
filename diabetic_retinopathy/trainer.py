@@ -84,10 +84,10 @@ class Trainer:
             avg_loss = running_loss_sum / total_samples
          #   avg_mae = running_mae_sum / total_samples
           #  avg_loss = running_loss_sum / len(self.train_loader)
-            wandb.log({
-                "train/loss_epoch": avg_loss,
-                "epoch": epoch,
-            })
+ #           wandb.log({
+  #              "train/loss_epoch": avg_loss,
+   #             "epoch": epoch,
+    #        })
             print(f"Epoch [{epoch}/{self.cfg.epochs}] Training — Avg Loss: {avg_loss:.4f}")
 
             # validation + scheduler + checkpointing
