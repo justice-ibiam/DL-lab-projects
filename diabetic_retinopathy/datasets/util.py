@@ -1,4 +1,5 @@
 from .idrid.dataset import IDRID
+from .eyepacs.dataset import EyePACS
 from torch.utils.data import random_split, DataLoader
 import torch
 
@@ -6,23 +7,13 @@ def get_dataset(cfg, split='train', class_filter = None):
     if cfg.dataset.name == 'IDRID':
         dataset = IDRID(cfg, split)
     elif cfg.dataset.name == 'EyePACS':
-        # TODO:
+        dataset = EyePACS(cfg, split)
         raise NotImplementedError
     else:
         raise ValueError(f'Dataset "{cfg.dataset.name}" unknown')
     
-    if split in ['train', 'eval']:
-        train_size = int(0.8*len(dataset))
-        val_size = len(dataset) - train_size
-        generator = torch.Generator().manual_seed(42) 
-        train_dataset, val_dataset = random_split(dataset, [train_size, val_size], generator=generator) 
-
-        if split == 'train':
-            dataset = train_dataset
-            shuffle = True
-        else:
-            dataset = val_dataset
-            shuffle = False
+    if split == 'train':
+        shuffle = True
     else:
         shuffle = False
     
