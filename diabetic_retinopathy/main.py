@@ -28,7 +28,7 @@ def main(cfg):
 
     # Get Dataloaaders
     _, train_dataloader = get_dataset(cfg, split = 'train')
-    _, eval_dataloader = get_dataset(cfg, split = 'eval')
+    _, eval_dataloader = get_dataset(cfg, split = 'val')
 
     # Get Model
     #ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
