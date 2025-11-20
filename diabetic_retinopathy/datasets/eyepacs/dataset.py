@@ -13,8 +13,8 @@ class EYEPACS(Dataset):
     def __init__(self, cfg, split):
         super().__init__()
         self.split = split
-        self.image_dir = os.path.join(cfg.dataset.path,"images", ("test" if self.split == "test" else "train"))
-        self.label_file= os.path.join(cfg.dataset.path,"labels",f"{( "test" if self.split == "test" else "train")}.csv")
+        self.image_dir = os.path.join(cfg.dataset.path,"/home/data/EyePACS/graham", self.split)
+        self.label_file= os.path.join(cfg.dataset.path,"/home/data/EyePACS/graham",f"{ ("val" if self.split=="eval" else self.split) }.csv")
         self.image_size = cfg.dataset.image_size
 
         self.data = pd.read_csv(self.label_file)
@@ -35,20 +35,20 @@ class EYEPACS(Dataset):
                 transforms.RandomRotation(cfg.dataset.aug_rot_angle),
                 transforms.ColorJitter(),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.1748, 0.1035, 0.0425]),
+                transforms.Normalize(mean=[-0.072, 0.1758, 1.5109],
+                                    std=[0.7338, 1.2853, 2.8217]),
             ])
         else:
             self.transform = transforms.Compose([
                 transforms.Resize((self.image_size, self.image_size)),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.1748, 0.1035, 0.0425]),
+                transforms.Normalize(mean=[-0.072, 0.1758, 1.5109],
+                                    std=[0.7338, 1.2853, 2.8217]),
             ])
 
     def __getitem__(self, index):
-        image_name = self.data.iloc[index]['Image name']
-        label = 1 if int(self.data.iloc[index]['Retinopathy grade']) > 1 else 0 
+        image_name = self.data.iloc[index]['filename']
+        label = 1 if int(self.data.iloc[index]['label']) > 1 else 0 
 
         if not image_name.lower().endswith(('.jpg', '.jpeg', '.png', '.tif')):
             image_name += '.jpg' 

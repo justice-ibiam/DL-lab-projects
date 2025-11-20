@@ -1,1 +1,11 @@
-# TODO
+name: IDRID
+path: /home/data/EyePACS/graham
+batch_size: 32
+image_size: 256
+aug_rot_angle: 15
+
+#Ben Graham preprocessing
+sigmaX: 2
+alpha: 1.2
+beta: -0.7
+gamma: 10

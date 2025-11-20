@@ -338,3 +338,6 @@ dl_lab/
 batch.sh/
 
 wandb/
+
+#output files
+*.out

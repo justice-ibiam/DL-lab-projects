@@ -5,11 +5,12 @@ from models import get_model
 from trainer import Trainer
 from evaluator import Evaluator
 from eval import run_eval
-
-
+from torchvision import datasets, transforms
+from torch.utils.data import DataLoader
+from datasets.eyepacs.dataset import EYEPACS
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
-def main(cfg):
+def main(cfg):  
     if torch.cuda.is_available():
         device = torch.device('cuda')
     elif torch.mps.is_available():

@@ -56,10 +56,10 @@ class Trainer:
         print(f"Saved checkpoint: {ckpt_path}")
 
     def train(self):
-        wandb.init(
-            project="diabetic-retinopathy",
-            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{self.lr}",
-        )
+        # wandb.init(
+        #     project="diabetic-retinopathy",
+        #     name=f"{self.model_name}_dropout{self.dropout_rate}_lr{self.lr}",
+        # )
 
         print(f"\nTraining {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
 
@@ -114,13 +114,13 @@ class Trainer:
                 metrics = self.evaluator.eval()
                 val_loss = metrics["val_loss"]
 
-                wandb.log({
-                    "epoch/train_loss": avg_loss,
-                    "epoch/train_acc": avg_acc,
-                    "epoch/val_loss": val_loss,
-                    **metrics,
-                },
-                step=epoch)
+                # wandb.log({
+                #     "epoch/train_loss": avg_loss,
+                #     "epoch/train_acc": avg_acc,
+                #     "epoch/val_loss": val_loss,
+                #     **metrics,
+                # },
+                # step=epoch)
 
                 if self.scheduler:
                     self.scheduler.step(val_loss)
