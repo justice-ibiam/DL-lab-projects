@@ -1,6 +1,6 @@
 import torch
 import torch.nn as nn
-import wandb
+#import wandb
 
 
 class Evaluator:
@@ -53,10 +53,10 @@ class Evaluator:
 
         accuracy = correct / total
         avg_loss = total_loss / len(self.eval_loader)
-        wandb.log({
-            "eval/loss": avg_loss,
-            "eval/accuracy": accuracy
-            })
+ #       wandb.log({
+  #          "eval/loss": avg_loss,
+   #         "eval/accuracy": accuracy
+    #        })
         print(f"[Validation] Loss: {avg_loss:.4f}, Accuracy: {accuracy*100:.2f}%")
         print(f"TP: {tp}, FP: {fp}")
         print(f"FN: {fn}, TN: {tn}")
