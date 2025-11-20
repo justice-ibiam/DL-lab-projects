@@ -1,8 +1,0 @@
-Error executing job with overrides: []
-Traceback (most recent call last):
-  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 20, in main
-    train_dataloader.to(device)
-    ^^^^^^^^^^^^^^^^^^^
-AttributeError: 'DataLoader' object has no attribute 'to'
-
-Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

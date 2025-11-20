@@ -1,7 +1,0 @@
-Index(['filename', 'label'], dtype='object')
-      filename  label
-0    8250_left      0
-1  27754_right      0
-2    3441_left      0
-3    2634_left      1
-4   21142_left      0

@@ -1,26 +1,0 @@
-Downloading: "https://download.pytorch.org/models/resnet50-11ad3fa6.pth" to /home/RUS_CIP/st178893/.cache/torch/hub/checkpoints/resnet50-11ad3fa6.pth
-Positive: 204, Negative: 126
-  0%|          | 0.00/97.8M [00:00<?, ?B/s]  9%|▉         | 8.75M/97.8M [00:00<00:01, 91.4MB/s] 20%|██        | 20.0M/97.8M [00:00<00:00, 106MB/s]  32%|███▏      | 31.1M/97.8M [00:00<00:00, 111MB/s] 43%|████▎     | 42.2M/97.8M [00:00<00:00, 113MB/s] 55%|█████▍    | 53.4M/97.8M [00:00<00:00, 114MB/s] 66%|██████▌   | 64.5M/97.8M [00:00<00:00, 115MB/s] 77%|███████▋  | 75.6M/97.8M [00:00<00:00, 115MB/s] 89%|████████▉ | 87.0M/97.8M [00:00<00:00, 116MB/s]100%|██████████| 97.8M/97.8M [00:00<00:00, 114MB/s]
-Error executing job with overrides: []
-Traceback (most recent call last):
-  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 44, in main
-    trainer.train(train_layers="fc", lr=1e-3, epochs=30)#accuracy still increased strongly from epoch 4 to epoch 5
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/trainer.py", line 83, in train
-    loss = self.criterion(y_pred, y_true)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/base_env/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
-    return self._call_impl(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/base_env/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
-    return forward_call(*args, **kwargs)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/base_env/lib/python3.12/site-packages/torch/nn/modules/loss.py", line 821, in forward
-    return F.binary_cross_entropy_with_logits(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/base_env/lib/python3.12/site-packages/torch/nn/functional.py", line 3643, in binary_cross_entropy_with_logits
-    return torch.binary_cross_entropy_with_logits(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-RuntimeError: Expected all tensors to be on the same device, but found at least two devices, cuda:0 and cpu!
-
-Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

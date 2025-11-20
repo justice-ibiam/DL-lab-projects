@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 4, in <module>
-    from models import get_model
-  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/models/__init__.py", line 1, in <module>
-    from .util import get_model
-  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/models/util.py", line 3, in <module>
-    from .transfer_model import TransferModel
-ImportError: cannot import name 'TransferModel' from 'models.transfer_model' (unknown location)
