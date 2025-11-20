@@ -8,7 +8,6 @@ def get_dataset(cfg, split='train', class_filter = None):
         dataset = IDRID(cfg, split)
     elif cfg.dataset.name == 'EyePACS':
         dataset = EyePACS(cfg, split)
-        raise NotImplementedError
     else:
         raise ValueError(f'Dataset "{cfg.dataset.name}" unknown')
     
