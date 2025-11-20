@@ -1,0 +1,13 @@
+Error executing job with overrides: []
+Traceback (most recent call last):
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 26, in main
+    trainer = Trainer(cfg,
+              ^^^^^^^^^^^^
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/trainer.py", line 16, in __init__
+    self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
+                                                             ^^^^^^^^^^^^^^^^^
+omegaconf.errors.ConfigAttributeError: Key 'learning_rate' is not in struct
+    full_key: learning_rate
+    object_type=dict
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

@@ -1,0 +1,12 @@
+Positive: 204, Negative: 126
+Error executing job with overrides: []
+Traceback (most recent call last):
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 44, in main
+    trainer.train(train_layers="fc", lr=1e-3, epochs=30)#accuracy still increased strongly from epoch 4 to epoch 5
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/trainer.py", line 76, in train
+    y_true = y_true.float.view(-1).to(self.device)
+             ^^^^^^^^^^^^^^^^^
+AttributeError: 'builtin_function_or_method' object has no attribute 'view'
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

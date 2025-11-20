@@ -1,0 +1,17 @@
+Error executing job with overrides: []
+Traceback (most recent call last):
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 26, in main
+    trainer = Trainer(cfg,
+              ^^^^^^^^^^^^
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/trainer.py", line 17, in __init__
+    self.criterion = nn.BCELoss()() #turning it into binary classification problem
+                     ^^^^^^^^^^^^^^
+  File "/opt/base_env/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/base_env/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: BCELoss.forward() missing 2 required positional arguments: 'input' and 'target'
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.

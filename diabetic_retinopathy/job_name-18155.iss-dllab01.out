@@ -1,0 +1,405 @@
+Filtering split='train' for class 0
+Filtering split='train' for class 1
+Epoch [1/100], Step [0/20], Batch Loss: 0.6930
+Epoch [1/100], Step [10/20], Batch Loss: 0.5830
+Epoch [1/100] Training — Avg Loss: 0.6200
+[Validation] Loss: 0.5989, Accuracy: 68.67%
+Epoch [2/100], Step [0/20], Batch Loss: 0.6009
+Epoch [2/100], Step [10/20], Batch Loss: 0.6171
+Epoch [2/100] Training — Avg Loss: 0.5598
+[Validation] Loss: 0.6671, Accuracy: 54.22%
+Epoch [3/100], Step [0/20], Batch Loss: 0.4901
+Epoch [3/100], Step [10/20], Batch Loss: 0.5023
+Epoch [3/100] Training — Avg Loss: 0.5306
+[Validation] Loss: 0.4748, Accuracy: 79.52%
+Epoch [4/100], Step [0/20], Batch Loss: 0.4817
+Epoch [4/100], Step [10/20], Batch Loss: 0.5949
+Epoch [4/100] Training — Avg Loss: 0.5322
+[Validation] Loss: 0.4404, Accuracy: 79.52%
+Epoch [5/100], Step [0/20], Batch Loss: 0.4936
+Epoch [5/100], Step [10/20], Batch Loss: 0.5374
+Epoch [5/100] Training — Avg Loss: 0.4863
+[Validation] Loss: 0.4881, Accuracy: 71.08%
+Epoch [6/100], Step [0/20], Batch Loss: 0.3808
+Epoch [6/100], Step [10/20], Batch Loss: 0.6305
+Epoch [6/100] Training — Avg Loss: 0.4900
+[Validation] Loss: 0.5747, Accuracy: 79.52%
+Epoch [7/100], Step [0/20], Batch Loss: 0.4394
+Epoch [7/100], Step [10/20], Batch Loss: 0.4482
+Epoch [7/100] Training — Avg Loss: 0.4785
+[Validation] Loss: 0.6810, Accuracy: 72.29%
+Epoch [8/100], Step [0/20], Batch Loss: 0.5146
+Epoch [8/100], Step [10/20], Batch Loss: 0.5940
+Epoch [8/100] Training — Avg Loss: 0.4981
+[Validation] Loss: 0.6885, Accuracy: 74.70%
+Epoch [9/100], Step [0/20], Batch Loss: 0.4383
+Epoch [9/100], Step [10/20], Batch Loss: 0.3933
+Epoch [9/100] Training — Avg Loss: 0.4641
+[Validation] Loss: 0.6358, Accuracy: 78.31%
+Epoch [10/100], Step [0/20], Batch Loss: 0.4473
+Epoch [10/100], Step [10/20], Batch Loss: 0.3846
+Epoch [10/100] Training — Avg Loss: 0.4318
+[Validation] Loss: 0.5274, Accuracy: 80.72%
+Epoch [11/100], Step [0/20], Batch Loss: 0.2756
+Epoch [11/100], Step [10/20], Batch Loss: 0.3483
+Epoch [11/100] Training — Avg Loss: 0.4253
+[Validation] Loss: 0.5526, Accuracy: 77.11%
+Epoch [12/100], Step [0/20], Batch Loss: 0.3913
+Epoch [12/100], Step [10/20], Batch Loss: 0.5140
+Epoch [12/100] Training — Avg Loss: 0.4155
+[Validation] Loss: 0.7986, Accuracy: 81.93%
+Epoch [13/100], Step [0/20], Batch Loss: 0.4058
+Epoch [13/100], Step [10/20], Batch Loss: 0.4629
+Epoch [13/100] Training — Avg Loss: 0.4022
+[Validation] Loss: 0.6428, Accuracy: 83.13%
+Epoch [14/100], Step [0/20], Batch Loss: 0.4374
+Epoch [14/100], Step [10/20], Batch Loss: 0.4026
+Epoch [14/100] Training — Avg Loss: 0.4008
+[Validation] Loss: 0.6159, Accuracy: 81.93%
+Epoch [15/100], Step [0/20], Batch Loss: 0.2982
+Epoch [15/100], Step [10/20], Batch Loss: 0.3217
+Epoch [15/100] Training — Avg Loss: 0.4004
+[Validation] Loss: 0.8214, Accuracy: 79.52%
+Epoch [16/100], Step [0/20], Batch Loss: 0.3800
+Epoch [16/100], Step [10/20], Batch Loss: 0.2921
+Epoch [16/100] Training — Avg Loss: 0.3879
+[Validation] Loss: 0.6981, Accuracy: 79.52%
+Epoch [17/100], Step [0/20], Batch Loss: 0.4133
+Epoch [17/100], Step [10/20], Batch Loss: 0.3287
+Epoch [17/100] Training — Avg Loss: 0.3861
+[Validation] Loss: 0.7711, Accuracy: 81.93%
+Epoch [18/100], Step [0/20], Batch Loss: 0.3740
+Epoch [18/100], Step [10/20], Batch Loss: 0.3964
+Epoch [18/100] Training — Avg Loss: 0.3718
+[Validation] Loss: 0.7595, Accuracy: 81.93%
+Epoch [19/100], Step [0/20], Batch Loss: 0.4518
+Epoch [19/100], Step [10/20], Batch Loss: 0.3899
+Epoch [19/100] Training — Avg Loss: 0.3634
+[Validation] Loss: 0.7955, Accuracy: 80.72%
+Epoch [20/100], Step [0/20], Batch Loss: 0.3450
+Epoch [20/100], Step [10/20], Batch Loss: 0.3036
+Epoch [20/100] Training — Avg Loss: 0.3780
+[Validation] Loss: 0.8879, Accuracy: 80.72%
+Epoch [21/100], Step [0/20], Batch Loss: 0.4944
+Epoch [21/100], Step [10/20], Batch Loss: 0.3951
+Epoch [21/100] Training — Avg Loss: 0.3753
+[Validation] Loss: 0.7525, Accuracy: 79.52%
+Epoch [22/100], Step [0/20], Batch Loss: 0.3184
+Epoch [22/100], Step [10/20], Batch Loss: 0.3632
+Epoch [22/100] Training — Avg Loss: 0.3579
+[Validation] Loss: 0.8491, Accuracy: 83.13%
+Epoch [23/100], Step [0/20], Batch Loss: 0.3852
+Epoch [23/100], Step [10/20], Batch Loss: 0.3404
+Epoch [23/100] Training — Avg Loss: 0.3736
+[Validation] Loss: 0.8612, Accuracy: 80.72%
+Epoch [24/100], Step [0/20], Batch Loss: 0.3526
+Epoch [24/100], Step [10/20], Batch Loss: 0.3362
+Epoch [24/100] Training — Avg Loss: 0.3638
+[Validation] Loss: 0.8429, Accuracy: 83.13%
+Epoch [25/100], Step [0/20], Batch Loss: 0.4187
+Epoch [25/100], Step [10/20], Batch Loss: 0.2963
+Epoch [25/100] Training — Avg Loss: 0.3620
+[Validation] Loss: 0.8135, Accuracy: 81.93%
+Epoch [26/100], Step [0/20], Batch Loss: 0.2996
+Epoch [26/100], Step [10/20], Batch Loss: 0.3909
+Epoch [26/100] Training — Avg Loss: 0.3655
+[Validation] Loss: 0.8368, Accuracy: 81.93%
+Epoch [27/100], Step [0/20], Batch Loss: 0.3098
+Epoch [27/100], Step [10/20], Batch Loss: 0.3227
+Epoch [27/100] Training — Avg Loss: 0.3510
+[Validation] Loss: 0.8029, Accuracy: 81.93%
+Epoch [28/100], Step [0/20], Batch Loss: 0.4486
+Epoch [28/100], Step [10/20], Batch Loss: 0.3916
+Epoch [28/100] Training — Avg Loss: 0.3454
+[Validation] Loss: 0.8372, Accuracy: 81.93%
+Epoch [29/100], Step [0/20], Batch Loss: 0.2494
+Epoch [29/100], Step [10/20], Batch Loss: 0.3108
+Epoch [29/100] Training — Avg Loss: 0.3547
+[Validation] Loss: 0.8518, Accuracy: 81.93%
+Epoch [30/100], Step [0/20], Batch Loss: 0.3355
+Epoch [30/100], Step [10/20], Batch Loss: 0.3675
+Epoch [30/100] Training — Avg Loss: 0.3557
+[Validation] Loss: 0.8266, Accuracy: 80.72%
+Epoch [31/100], Step [0/20], Batch Loss: 0.3946
+Epoch [31/100], Step [10/20], Batch Loss: 0.3354
+Epoch [31/100] Training — Avg Loss: 0.3465
+[Validation] Loss: 0.8258, Accuracy: 81.93%
+Epoch [32/100], Step [0/20], Batch Loss: 0.4615
+Epoch [32/100], Step [10/20], Batch Loss: 0.2243
+Epoch [32/100] Training — Avg Loss: 0.3529
+[Validation] Loss: 0.8392, Accuracy: 81.93%
+Epoch [33/100], Step [0/20], Batch Loss: 0.4481
+Epoch [33/100], Step [10/20], Batch Loss: 0.3218
+Epoch [33/100] Training — Avg Loss: 0.3373
+[Validation] Loss: 0.8518, Accuracy: 81.93%
+Epoch [34/100], Step [0/20], Batch Loss: 0.2988
+Epoch [34/100], Step [10/20], Batch Loss: 0.2991
+Epoch [34/100] Training — Avg Loss: 0.3643
+[Validation] Loss: 0.9045, Accuracy: 81.93%
+Epoch [35/100], Step [0/20], Batch Loss: 0.4040
+Epoch [35/100], Step [10/20], Batch Loss: 0.3128
+Epoch [35/100] Training — Avg Loss: 0.3375
+[Validation] Loss: 0.8801, Accuracy: 81.93%
+Epoch [36/100], Step [0/20], Batch Loss: 0.3819
+Epoch [36/100], Step [10/20], Batch Loss: 0.2708
+Epoch [36/100] Training — Avg Loss: 0.3663
+[Validation] Loss: 0.8585, Accuracy: 81.93%
+Epoch [37/100], Step [0/20], Batch Loss: 0.5415
+Epoch [37/100], Step [10/20], Batch Loss: 0.3397
+Epoch [37/100] Training — Avg Loss: 0.3562
+[Validation] Loss: 0.8362, Accuracy: 81.93%
+Epoch [38/100], Step [0/20], Batch Loss: 0.3032
+Epoch [38/100], Step [10/20], Batch Loss: 0.3301
+Epoch [38/100] Training — Avg Loss: 0.3418
+[Validation] Loss: 0.8520, Accuracy: 81.93%
+Epoch [39/100], Step [0/20], Batch Loss: 0.3968
+Epoch [39/100], Step [10/20], Batch Loss: 0.3425
+Epoch [39/100] Training — Avg Loss: 0.3512
+[Validation] Loss: 0.8511, Accuracy: 81.93%
+Epoch [40/100], Step [0/20], Batch Loss: 0.3770
+Epoch [40/100], Step [10/20], Batch Loss: 0.4221
+Epoch [40/100] Training — Avg Loss: 0.3523
+[Validation] Loss: 0.8479, Accuracy: 81.93%
+Epoch [41/100], Step [0/20], Batch Loss: 0.3697
+Epoch [41/100], Step [10/20], Batch Loss: 0.3102
+Epoch [41/100] Training — Avg Loss: 0.3452
+[Validation] Loss: 0.8851, Accuracy: 80.72%
+Epoch [42/100], Step [0/20], Batch Loss: 0.4204
+Epoch [42/100], Step [10/20], Batch Loss: 0.3514
+Epoch [42/100] Training — Avg Loss: 0.3422
+[Validation] Loss: 0.8553, Accuracy: 81.93%
+Epoch [43/100], Step [0/20], Batch Loss: 0.3729
+Epoch [43/100], Step [10/20], Batch Loss: 0.2463
+Epoch [43/100] Training — Avg Loss: 0.3489
+[Validation] Loss: 0.8489, Accuracy: 81.93%
+Epoch [44/100], Step [0/20], Batch Loss: 0.3614
+Epoch [44/100], Step [10/20], Batch Loss: 0.4914
+Epoch [44/100] Training — Avg Loss: 0.3620
+[Validation] Loss: 0.8714, Accuracy: 81.93%
+Epoch [45/100], Step [0/20], Batch Loss: 0.4045
+Epoch [45/100], Step [10/20], Batch Loss: 0.1914
+Epoch [45/100] Training — Avg Loss: 0.3474
+[Validation] Loss: 0.8500, Accuracy: 81.93%
+Epoch [46/100], Step [0/20], Batch Loss: 0.3642
+Epoch [46/100], Step [10/20], Batch Loss: 0.5460
+Epoch [46/100] Training — Avg Loss: 0.3553
+[Validation] Loss: 0.8814, Accuracy: 81.93%
+Epoch [47/100], Step [0/20], Batch Loss: 0.3253
+Epoch [47/100], Step [10/20], Batch Loss: 0.4333
+Epoch [47/100] Training — Avg Loss: 0.3385
+[Validation] Loss: 0.8418, Accuracy: 81.93%
+Epoch [48/100], Step [0/20], Batch Loss: 0.2719
+Epoch [48/100], Step [10/20], Batch Loss: 0.3871
+Epoch [48/100] Training — Avg Loss: 0.3459
+[Validation] Loss: 0.8384, Accuracy: 81.93%
+Epoch [49/100], Step [0/20], Batch Loss: 0.2961
+Epoch [49/100], Step [10/20], Batch Loss: 0.2367
+Epoch [49/100] Training — Avg Loss: 0.3510
+[Validation] Loss: 0.8667, Accuracy: 81.93%
+Epoch [50/100], Step [0/20], Batch Loss: 0.4650
+Epoch [50/100], Step [10/20], Batch Loss: 0.4028
+Epoch [50/100] Training — Avg Loss: 0.3519
+[Validation] Loss: 0.8293, Accuracy: 81.93%
+Epoch [51/100], Step [0/20], Batch Loss: 0.2311
+Epoch [51/100], Step [10/20], Batch Loss: 0.3782
+Epoch [51/100] Training — Avg Loss: 0.3570
+[Validation] Loss: 0.9034, Accuracy: 80.72%
+Epoch [52/100], Step [0/20], Batch Loss: 0.3598
+Epoch [52/100], Step [10/20], Batch Loss: 0.3309
+Epoch [52/100] Training — Avg Loss: 0.3544
+[Validation] Loss: 0.8829, Accuracy: 81.93%
+Epoch [53/100], Step [0/20], Batch Loss: 0.3527
+Epoch [53/100], Step [10/20], Batch Loss: 0.3449
+Epoch [53/100] Training — Avg Loss: 0.3497
+[Validation] Loss: 0.8578, Accuracy: 83.13%
+Epoch [54/100], Step [0/20], Batch Loss: 0.4223
+Epoch [54/100], Step [10/20], Batch Loss: 0.3957
+Epoch [54/100] Training — Avg Loss: 0.3479
+[Validation] Loss: 0.8370, Accuracy: 81.93%
+Epoch [55/100], Step [0/20], Batch Loss: 0.4444
+Epoch [55/100], Step [10/20], Batch Loss: 0.3484
+Epoch [55/100] Training — Avg Loss: 0.3507
+[Validation] Loss: 0.8680, Accuracy: 81.93%
+Epoch [56/100], Step [0/20], Batch Loss: 0.2679
+Epoch [56/100], Step [10/20], Batch Loss: 0.3771
+Epoch [56/100] Training — Avg Loss: 0.3465
+[Validation] Loss: 0.8614, Accuracy: 81.93%
+Epoch [57/100], Step [0/20], Batch Loss: 0.3860
+Epoch [57/100], Step [10/20], Batch Loss: 0.2759
+Epoch [57/100] Training — Avg Loss: 0.3477
+[Validation] Loss: 0.8497, Accuracy: 81.93%
+Epoch [58/100], Step [0/20], Batch Loss: 0.2987
+Epoch [58/100], Step [10/20], Batch Loss: 0.4590
+Epoch [58/100] Training — Avg Loss: 0.3451
+[Validation] Loss: 0.8731, Accuracy: 81.93%
+Epoch [59/100], Step [0/20], Batch Loss: 0.4092
+Epoch [59/100], Step [10/20], Batch Loss: 0.2779
+Epoch [59/100] Training — Avg Loss: 0.3559
+[Validation] Loss: 0.8552, Accuracy: 81.93%
+Epoch [60/100], Step [0/20], Batch Loss: 0.3046
+Epoch [60/100], Step [10/20], Batch Loss: 0.3042
+Epoch [60/100] Training — Avg Loss: 0.3569
+[Validation] Loss: 0.8787, Accuracy: 80.72%
+Epoch [61/100], Step [0/20], Batch Loss: 0.2850
+Epoch [61/100], Step [10/20], Batch Loss: 0.2842
+Epoch [61/100] Training — Avg Loss: 0.3534
+[Validation] Loss: 0.8886, Accuracy: 81.93%
+Epoch [62/100], Step [0/20], Batch Loss: 0.3976
+Epoch [62/100], Step [10/20], Batch Loss: 0.2806
+Epoch [62/100] Training — Avg Loss: 0.3495
+[Validation] Loss: 0.9107, Accuracy: 81.93%
+Epoch [63/100], Step [0/20], Batch Loss: 0.3120
+Epoch [63/100], Step [10/20], Batch Loss: 0.4349
+Epoch [63/100] Training — Avg Loss: 0.3639
+[Validation] Loss: 0.8707, Accuracy: 81.93%
+Epoch [64/100], Step [0/20], Batch Loss: 0.3335
+Epoch [64/100], Step [10/20], Batch Loss: 0.2769
+Epoch [64/100] Training — Avg Loss: 0.3458
+[Validation] Loss: 0.8412, Accuracy: 81.93%
+Epoch [65/100], Step [0/20], Batch Loss: 0.3746
+Epoch [65/100], Step [10/20], Batch Loss: 0.4220
+Epoch [65/100] Training — Avg Loss: 0.3516
+[Validation] Loss: 0.8417, Accuracy: 81.93%
+Epoch [66/100], Step [0/20], Batch Loss: 0.3848
+Epoch [66/100], Step [10/20], Batch Loss: 0.2250
+Epoch [66/100] Training — Avg Loss: 0.3488
+[Validation] Loss: 0.8990, Accuracy: 81.93%
+Epoch [67/100], Step [0/20], Batch Loss: 0.3474
+Epoch [67/100], Step [10/20], Batch Loss: 0.3264
+Epoch [67/100] Training — Avg Loss: 0.3496
+[Validation] Loss: 0.8747, Accuracy: 81.93%
+Epoch [68/100], Step [0/20], Batch Loss: 0.2957
+Epoch [68/100], Step [10/20], Batch Loss: 0.2178
+Epoch [68/100] Training — Avg Loss: 0.3544
+[Validation] Loss: 0.8617, Accuracy: 81.93%
+Epoch [69/100], Step [0/20], Batch Loss: 0.2849
+Epoch [69/100], Step [10/20], Batch Loss: 0.3715
+Epoch [69/100] Training — Avg Loss: 0.3500
+[Validation] Loss: 0.8410, Accuracy: 80.72%
+Epoch [70/100], Step [0/20], Batch Loss: 0.3764
+Epoch [70/100], Step [10/20], Batch Loss: 0.4073
+Epoch [70/100] Training — Avg Loss: 0.3503
+[Validation] Loss: 0.8512, Accuracy: 81.93%
+Epoch [71/100], Step [0/20], Batch Loss: 0.3022
+Epoch [71/100], Step [10/20], Batch Loss: 0.3276
+Epoch [71/100] Training — Avg Loss: 0.3532
+[Validation] Loss: 0.8573, Accuracy: 81.93%
+Epoch [72/100], Step [0/20], Batch Loss: 0.3296
+Epoch [72/100], Step [10/20], Batch Loss: 0.3356
+Epoch [72/100] Training — Avg Loss: 0.3548
+[Validation] Loss: 0.8537, Accuracy: 80.72%
+Epoch [73/100], Step [0/20], Batch Loss: 0.3832
+Epoch [73/100], Step [10/20], Batch Loss: 0.4687
+Epoch [73/100] Training — Avg Loss: 0.3605
+[Validation] Loss: 0.8665, Accuracy: 81.93%
+Epoch [74/100], Step [0/20], Batch Loss: 0.3972
+Epoch [74/100], Step [10/20], Batch Loss: 0.3702
+Epoch [74/100] Training — Avg Loss: 0.3576
+[Validation] Loss: 0.9013, Accuracy: 81.93%
+Epoch [75/100], Step [0/20], Batch Loss: 0.3061
+Epoch [75/100], Step [10/20], Batch Loss: 0.3884
+Epoch [75/100] Training — Avg Loss: 0.3474
+[Validation] Loss: 0.8635, Accuracy: 81.93%
+Epoch [76/100], Step [0/20], Batch Loss: 0.2723
+Epoch [76/100], Step [10/20], Batch Loss: 0.4502
+Epoch [76/100] Training — Avg Loss: 0.3486
+[Validation] Loss: 0.8648, Accuracy: 80.72%
+Epoch [77/100], Step [0/20], Batch Loss: 0.3189
+Epoch [77/100], Step [10/20], Batch Loss: 0.3029
+Epoch [77/100] Training — Avg Loss: 0.3391
+[Validation] Loss: 0.8627, Accuracy: 80.72%
+Epoch [78/100], Step [0/20], Batch Loss: 0.2821
+Epoch [78/100], Step [10/20], Batch Loss: 0.3321
+Epoch [78/100] Training — Avg Loss: 0.3563
+[Validation] Loss: 0.8792, Accuracy: 79.52%
+Epoch [79/100], Step [0/20], Batch Loss: 0.3721
+Epoch [79/100], Step [10/20], Batch Loss: 0.3779
+Epoch [79/100] Training — Avg Loss: 0.3427
+[Validation] Loss: 0.8689, Accuracy: 81.93%
+Epoch [80/100], Step [0/20], Batch Loss: 0.3542
+Epoch [80/100], Step [10/20], Batch Loss: 0.2961
+Epoch [80/100] Training — Avg Loss: 0.3516
+[Validation] Loss: 0.8507, Accuracy: 81.93%
+Epoch [81/100], Step [0/20], Batch Loss: 0.4169
+Epoch [81/100], Step [10/20], Batch Loss: 0.3145
+Epoch [81/100] Training — Avg Loss: 0.3491
+[Validation] Loss: 0.8685, Accuracy: 81.93%
+Epoch [82/100], Step [0/20], Batch Loss: 0.3615
+Epoch [82/100], Step [10/20], Batch Loss: 0.3448
+Epoch [82/100] Training — Avg Loss: 0.3439
+[Validation] Loss: 0.8659, Accuracy: 80.72%
+Epoch [83/100], Step [0/20], Batch Loss: 0.2936
+Epoch [83/100], Step [10/20], Batch Loss: 0.3155
+Epoch [83/100] Training — Avg Loss: 0.3536
+[Validation] Loss: 0.8672, Accuracy: 81.93%
+Epoch [84/100], Step [0/20], Batch Loss: 0.2790
+Epoch [84/100], Step [10/20], Batch Loss: 0.3866
+Epoch [84/100] Training — Avg Loss: 0.3577
+[Validation] Loss: 0.8667, Accuracy: 81.93%
+Epoch [85/100], Step [0/20], Batch Loss: 0.2592
+Epoch [85/100], Step [10/20], Batch Loss: 0.4072
+Epoch [85/100] Training — Avg Loss: 0.3510
+[Validation] Loss: 0.8572, Accuracy: 83.13%
+Epoch [86/100], Step [0/20], Batch Loss: 0.3222
+Epoch [86/100], Step [10/20], Batch Loss: 0.3474
+Epoch [86/100] Training — Avg Loss: 0.3455
+[Validation] Loss: 0.8347, Accuracy: 81.93%
+Epoch [87/100], Step [0/20], Batch Loss: 0.2802
+Epoch [87/100], Step [10/20], Batch Loss: 0.3069
+Epoch [87/100] Training — Avg Loss: 0.3491
+[Validation] Loss: 0.8525, Accuracy: 81.93%
+Epoch [88/100], Step [0/20], Batch Loss: 0.2997
+Epoch [88/100], Step [10/20], Batch Loss: 0.3837
+Epoch [88/100] Training — Avg Loss: 0.3689
+[Validation] Loss: 0.8612, Accuracy: 81.93%
+Epoch [89/100], Step [0/20], Batch Loss: 0.4249
+Epoch [89/100], Step [10/20], Batch Loss: 0.4529
+Epoch [89/100] Training — Avg Loss: 0.3579
+[Validation] Loss: 0.8678, Accuracy: 81.93%
+Epoch [90/100], Step [0/20], Batch Loss: 0.4762
+Epoch [90/100], Step [10/20], Batch Loss: 0.2792
+Epoch [90/100] Training — Avg Loss: 0.3450
+[Validation] Loss: 0.8455, Accuracy: 81.93%
+Epoch [91/100], Step [0/20], Batch Loss: 0.4229
+Epoch [91/100], Step [10/20], Batch Loss: 0.2560
+Epoch [91/100] Training — Avg Loss: 0.3563
+[Validation] Loss: 0.9003, Accuracy: 80.72%
+Epoch [92/100], Step [0/20], Batch Loss: 0.3718
+Epoch [92/100], Step [10/20], Batch Loss: 0.2740
+Epoch [92/100] Training — Avg Loss: 0.3508
+[Validation] Loss: 0.9050, Accuracy: 81.93%
+Epoch [93/100], Step [0/20], Batch Loss: 0.3631
+Epoch [93/100], Step [10/20], Batch Loss: 0.2412
+Epoch [93/100] Training — Avg Loss: 0.3484
+[Validation] Loss: 0.8788, Accuracy: 80.72%
+Epoch [94/100], Step [0/20], Batch Loss: 0.3406
+Epoch [94/100], Step [10/20], Batch Loss: 0.4417
+Epoch [94/100] Training — Avg Loss: 0.3605
+[Validation] Loss: 0.8830, Accuracy: 80.72%
+Epoch [95/100], Step [0/20], Batch Loss: 0.2756
+Epoch [95/100], Step [10/20], Batch Loss: 0.3746
+Epoch [95/100] Training — Avg Loss: 0.3510
+[Validation] Loss: 0.8563, Accuracy: 81.93%
+Epoch [96/100], Step [0/20], Batch Loss: 0.3533
+Epoch [96/100], Step [10/20], Batch Loss: 0.2865
+Epoch [96/100] Training — Avg Loss: 0.3656
+[Validation] Loss: 0.8704, Accuracy: 81.93%
+Epoch [97/100], Step [0/20], Batch Loss: 0.5379
+Epoch [97/100], Step [10/20], Batch Loss: 0.4482
+Epoch [97/100] Training — Avg Loss: 0.3574
+[Validation] Loss: 0.8641, Accuracy: 81.93%
+Epoch [98/100], Step [0/20], Batch Loss: 0.3773
+Epoch [98/100], Step [10/20], Batch Loss: 0.2678
+Epoch [98/100] Training — Avg Loss: 0.3483
+[Validation] Loss: 0.8884, Accuracy: 81.93%
+Epoch [99/100], Step [0/20], Batch Loss: 0.2693
+Epoch [99/100], Step [10/20], Batch Loss: 0.3120
+Epoch [99/100] Training — Avg Loss: 0.3509
+[Validation] Loss: 0.8693, Accuracy: 81.93%
+Epoch [100/100], Step [0/20], Batch Loss: 0.3339
+Epoch [100/100], Step [10/20], Batch Loss: 0.4005
+Epoch [100/100] Training — Avg Loss: 0.3461
+[Validation] Loss: 0.8624, Accuracy: 81.93%
+Saved checkpoint: checkpoints/ckpt_final_epoch100.pt
+Running Evaluation
+[Validation] Loss: 0.8579, Accuracy: 66.02%

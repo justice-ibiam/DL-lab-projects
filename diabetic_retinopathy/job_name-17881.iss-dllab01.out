@@ -1,0 +1,17 @@
+Epoch [1/250], Step [0], Batch Loss: 1.4432
+Epoch [1/250], Average Training Loss: 1.9184
+Error executing job with overrides: []
+Traceback (most recent call last):
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/main.py", line 32, in main
+    trainer.train()
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/trainer.py", line 46, in train
+    self.evaluator.eval()
+  File "/opt/base_env/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/RUS_CIP/st178893/dl-lab-25w-team07/diabetic_retinopathy/evaluator.py", line 32, in eval
+    preds = torch.argmax(y_pred, dim=1)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: Dimension out of range (expected to be in range of [-1, 0], but got 1)
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
