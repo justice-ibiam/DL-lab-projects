@@ -15,7 +15,7 @@ class EyePACS(Dataset):
             f"invalid split: {split}"
         self.split = split
         self.image_dir = os.path.join(cfg.dataset.path,"images", self.split)
-        self.label_file= os.path.join(cfg.dataset.path,"labels",f"{self.split}.csv")
+        self.label_file= os.path.join(cfg.dataset.path,f"{self.split}.csv")
         self.image_size = cfg.dataset.image_size
 
         self.data = pd.read_csv(self.label_file)
