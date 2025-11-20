@@ -4,7 +4,7 @@ import torch.optim as optim
 import os
 from models.resnet50.utils import set_trainable_layers 
 from models.basic_cnn.model import set_trainable_layers 
-import wandb
+#import wandb
 
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
