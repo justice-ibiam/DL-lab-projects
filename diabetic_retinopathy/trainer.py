@@ -4,7 +4,7 @@ import torch.optim as optim
 import os
 from models.resnet50.utils import set_trainable_layers 
 from models.basic_cnn.model import set_trainable_layers 
-#import wandb
+import wandb
 
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device):
@@ -46,7 +46,7 @@ class Trainer:
         print(f"Saved checkpoint: {ckpt_path}")
 
     def train(self):
-        #set_trainable_layers(model=self.model, mode="fc")
+       # set_trainable_layers(model=self.model, mode="fc")
 
         for epoch in range(1, self.cfg.epochs + 1):
             self.model.train()
@@ -84,10 +84,10 @@ class Trainer:
             avg_loss = running_loss_sum / total_samples
          #   avg_mae = running_mae_sum / total_samples
           #  avg_loss = running_loss_sum / len(self.train_loader)
- #           wandb.log({
-  #              "train/loss_epoch": avg_loss,
-   #             "epoch": epoch,
-    #        })
+            wandb.log({
+                "train/loss_epoch": avg_loss,
+                "epoch": epoch,
+            })
             print(f"Epoch [{epoch}/{self.cfg.epochs}] Training — Avg Loss: {avg_loss:.4f}")
 
             # validation + scheduler + checkpointing

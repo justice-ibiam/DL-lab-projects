@@ -1,5 +1,5 @@
 defaults:
-  - dataset: eyepacs
+  - dataset: idrid
   - model: basic_cnn
   - _self_
 # Training
@@ -8,7 +8,7 @@ lr: 1e-3
 # Logging
 log_interval: 10
 eval_interval: 1
-weight_decay: 1 #new
+weight_decay: 1e-5 #new
 use_scheduler: True
 grad_clip: 1.0
 checkpoint_dir: "checkpoints"

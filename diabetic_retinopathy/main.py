@@ -7,7 +7,7 @@ from evaluator import Evaluator
 from eval import run_eval
 from torch.utils.data import ConcatDataset
 from torch.utils.data import DataLoader
-#import wandb
+import wandb
 
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
@@ -16,24 +16,34 @@ def main(cfg):
 
     
 
-#    wandb.init(
- #       project="dl-lab",
-  #      name=None,  # None = W&B generiert Namen automatisch
-   #     config={
-    #        "lr": 1e-3,
-     #       "batch_size": 64,
-      #      "epochs": 10,
-       # }
-   # )
+    wandb.init(
+        project="dl-lab",
+        name=None,  # None = W&B generiert Namen automatisch
+        config={
+   #         "lr": 1e-3,
+    #        "batch_size": 64,
+     #       "epochs": 10,
+        }
+    )
 
     # Get Dataloaaders
-    _, train_dataloader = get_dataset(cfg, split = 'train')
-    _, eval_dataloader = get_dataset(cfg, split = 'val')
+    # Get Datasets with label 0 (5*126)
+    train_dataset_label0, _ = get_dataset(cfg, split='train', class_filter=0)
+    # Get Datasets with label 1 (3*204)
+    train_dataset_label1, _ = get_dataset(cfg, split='train', class_filter=1)
+
+    combined_dataset = ConcatDataset([train_dataset_label0, train_dataset_label0, train_dataset_label0, train_dataset_label0,
+                                      train_dataset_label0, train_dataset_label1, train_dataset_label1, train_dataset_label1])
+    eval_dataset, eval_dataloader = get_dataset(cfg, split='eval')
+    train_dataloader = DataLoader(combined_dataset, batch_size=cfg.dataset.batch_size, shuffle=True)
 
     # Get Model
     #ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     #checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
+    model.load_state_dict(checkpoint["model_state"])
     #model.load_state_dict(checkpoint["model_state"])
     model.to(device)
 
