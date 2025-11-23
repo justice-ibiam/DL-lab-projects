@@ -55,15 +55,15 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self):
+    def train(self, epochs, lr):
         wandb.init(
             project="diabetic-retinopathy",
-            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{self.lr}",
+            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
         )
 
         print(f"\nTraining {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
 
-        for epoch in range(1, self.epochs + 1):
+        for epoch in range(1, epochs + 1):
 
             self.model.train()
             running_loss = 0.0
@@ -101,7 +101,7 @@ class Trainer:
                 total += batch_size
 
                 if step % self.log_interval == 0:
-                    print(f"Epoch [{epoch}/{self.epochs}] Step [{step}/{len(self.train_loader)}] "
+                    print(f"Epoch [{epoch}/{epochs}] Step [{step}/{len(self.train_loader)}] "
                           f"Loss: {loss.item():.4f}, Acc: {batch_acc:.4f}")
 
             avg_loss = running_loss / total
