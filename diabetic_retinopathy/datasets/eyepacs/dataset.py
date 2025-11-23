@@ -13,8 +13,8 @@ class EYEPACS(Dataset):
     def __init__(self, cfg, split):
         super().__init__()
         self.split = split
-        self.image_dir = os.path.join(cfg.dataset.path,"/home/data/EyePACS/graham", self.split)
-        self.label_file= os.path.join(cfg.dataset.path,"/home/data/EyePACS/graham",f"{ ("val" if self.split=="eval" else self.split) }.csv")
+        self.image_dir = os.path.join(cfg.dataset.path,cfg.dataset.path, ("val" if self.split=="eval" else self.split))
+        self.label_file= os.path.join(cfg.dataset.path,cfg.dataset.path,f"{ ("val" if self.split=="eval" else self.split) }.csv")
         self.image_size = cfg.dataset.image_size
 
         self.data = pd.read_csv(self.label_file)
