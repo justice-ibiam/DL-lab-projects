@@ -19,12 +19,6 @@ class EYEPACS(Dataset):
 
         self.data = pd.read_csv(self.label_file)
 
-        #parameters for Ben Graham preprocessing
-        #self.sigmaX = cfg.dataset.sigmaX
-        #self.alpha = cfg.dataset.alpha
-        #self.beta = cfg.dataset.beta
-        #self.gamma = cfg.dataset.gamma
-
 
 
         if self.split=="train":
@@ -55,8 +49,6 @@ class EYEPACS(Dataset):
               
         image_path = os.path.join(self.image_dir, image_name)
         image  = Image.open(image_path).convert("RGB")
-        # image = trim_and_resize(image, self.image_size)
-        #image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
         image = self.transform(image)
         label = torch.tensor(label, dtype=torch.float)
         return image,label

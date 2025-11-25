@@ -14,7 +14,7 @@ def get_dataset(cfg, split='train', target_per_class=300):
     if cfg.dataset.name == "IDRID":
         dataset, dataloader, pos_weight = get_idrid_dataset(cfg,split=split)
         
-    elif cfg.dataset.name == "eyepacs":
+    elif cfg.dataset.name == "eyepac":
         dataset, dataloader, pos_weight = get_eyepacs_dataset(cfg, split=split)
     else:
         print("No dataset selected")

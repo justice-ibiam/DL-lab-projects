@@ -8,7 +8,7 @@ class OwnCNN(nn.Module):
         super().__init__()
         self.depth = cfg.depth
         self.num_classes = cfg.num_classes
-        base = 8
+        base = cfg.num_base_filters
         self.dropout_rate = getattr(cfg, "dropout_rate", 0.5)
 
         self.base_layer = nn.Sequential(
@@ -26,7 +26,7 @@ class OwnCNN(nn.Module):
 
         self.lin_1 = nn.Linear(c, 64)
         self.lin_2 = nn.Linear(64, 32)
-        self.lin_3 = nn.Linear(32, 1)  # 👈 output one logit per class
+        self.lin_3 = nn.Linear(32, 1)  # output one logit per class
         self.dropout = nn.Dropout(p=self.dropout_rate)
 
     def forward(self, x):

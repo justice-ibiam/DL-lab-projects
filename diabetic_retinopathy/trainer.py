@@ -14,6 +14,7 @@ class Trainer:
         self.model = model
         self.evaluator = evaluator
         self.device = device
+        self.train_mode = cfg.train_mode
         self.model_name = cfg.model.name
         self.batch_size = cfg.dataset.batch_size
         self.dropout_rate = cfg.model.dropout_rate
@@ -55,7 +56,9 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self, epochs, lr):
+    def train(self, train_layers="fc", epochs=10, lr=1e-4):
+        if self.train_mode in ["transfer_learning", 'finetune']:
+            set_trainable_layers(self.model, train_layers)
         wandb.init(
             project="diabetic-retinopathy",
             name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",

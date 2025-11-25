@@ -4,14 +4,22 @@ from .resnet50.utils import get_resnet50_model
 from .efficient_net_b0.utils import get_efficientnet_b0_model
 from .densenet121.utils import get_densenet121_model
 import torch.nn as nn
+import torch
+from omegaconf import DictConfig
+from omegaconf.base import ContainerMetadata, Metadata
+from omegaconf.nodes import AnyNode
+import typing
+import collections
 
 
 
-def get_model(cfg):
+def get_model(cfg, device):
     if cfg.model.name == 'BasicCNN':
         model = BasicCNN(cfg.model)
     elif cfg.model.name=='OwnCNN':
         model = OwnCNN(cfg.model)
+        if cfg.train_mode=='finetune':
+            get_checkpoint(model, device)
     elif cfg.model.name == 'resnet50':
         model = get_resnet50_model(cfg)
     elif cfg.model.name=='densenet121':
@@ -50,6 +58,18 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
             # EfficientNet classifier is Sequential: [Dropout, Linear]
             for p in model.classifier.parameters():
                 p.requires_grad = True
+        elif model_name == "own_cnn":
+            for param in model.base_layer.parameters():
+                param.requires_grad = False
+
+            #freezing the rest of the layers
+            for param in model.conv_layers.parameters():
+                param.requires_grad = False
+
+            #unfreeze the classifier
+            for layer in [model.lin_1, model.lin_2, model.lin_3]:
+                for param in layer.parameters():
+                    param.requires_grad = True
 
         print("Training classifier only.")
         return
@@ -86,3 +106,27 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
         for param in model.parameters():
             param.requires_grad = True
         print("Training ALL layers.")
+
+def get_checkpoint(model, device):
+    checkpoint_path = "/Users/justicealuu/dl-lab-25w-team07/checkpoints/ckpt_final_epoch50.pt"
+
+    safe_types = [
+        DictConfig,
+        ContainerMetadata,
+        Metadata,
+        AnyNode,
+        typing.Any,
+        dict,
+        tuple,
+        list,
+        set,
+        frozenset,
+        collections.defaultdict,
+    ]
+
+    with torch.serialization.safe_globals(safe_types):
+        checkpoint = torch.load(checkpoint_path, map_location=device)
+
+    model.load_state_dict(checkpoint["model_state"])
+    return 
+

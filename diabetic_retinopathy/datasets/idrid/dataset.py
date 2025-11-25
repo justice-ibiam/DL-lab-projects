@@ -4,7 +4,7 @@ import pandas as pd
 from torch.utils.data import Dataset
 from torchvision import transforms
 from PIL import Image
-#from preprocessing.ben_graham_preprocessing import ben_graham_preprocess
+from preprocessing.ben_graham_preprocessing import ben_graham_preprocess, crop_fundus_circle
 from preprocessing.trim_and_resize import trim_and_resize
 
 
@@ -35,15 +35,15 @@ class IDRID(Dataset):
                 transforms.RandomRotation(cfg.dataset.aug_rot_angle),
                 transforms.ColorJitter(),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.1748, 0.1035, 0.0425]),
+                transforms.Normalize(mean=[0.3012, 0.7889, 3.0977],
+                                    std=[0.1617, 0.2423, 0.5207]),
             ])
         else:
             self.transform = transforms.Compose([
                 transforms.Resize((self.image_size, self.image_size)),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.1748, 0.1035, 0.0425]),
+                transforms.Normalize(mean=[0.3012, 0.7889, 3.0977],
+                                    std=[0.1617, 0.2423, 0.5207]),
             ])
 
     def __getitem__(self, index):
@@ -55,8 +55,12 @@ class IDRID(Dataset):
               
         image_path = os.path.join(self.image_dir, image_name)
         image  = Image.open(image_path).convert("RGB")
-        # image = trim_and_resize(image, self.image_size)
-        #image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
+        image = crop_fundus_circle(image, threshold=10)
+        image = ben_graham_preprocess(image, sigma=10, scale=256)
+
+            # CRITICAL: Convert numpy array to PIL Image
+        image = Image.fromarray(image)
+
         image = self.transform(image)
         label = torch.tensor(label, dtype=torch.float)
         return image,label

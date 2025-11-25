@@ -26,44 +26,11 @@ def main(cfg):
     train_dataset, train_dataloader, pos_weight = get_dataset(cfg, split='train')
     eval_dataset, eval_dataloader, _ = get_dataset(cfg, split='eval')
 
-
     # Get Model
-    model = get_model(cfg)
+    model = get_model(cfg, device)
     model.to(device)
 
-    checkpoint_path = "/Users/justicealuu/dl-lab-25w-team07/checkpoints/ckpt_final_epoch50.pt"
 
-    safe_types = [
-        DictConfig,
-        ContainerMetadata,
-        Metadata,
-        AnyNode,
-        typing.Any,
-        dict,
-        tuple,
-        list,
-        set,
-        frozenset,
-        collections.defaultdict,
-    ]
-
-    with torch.serialization.safe_globals(safe_types):
-        checkpoint = torch.load(checkpoint_path, map_location=device)
-
-    model.load_state_dict(checkpoint["model_state"])
-
-    #freezing the base conv layer
-    for param in model.base_layer.parameters():
-        param.requires_grad = False
-
-    #freezing the rest of the layers
-    for param in model.conv_layers.parameters():
-        param.requires_grad = False
-
-    #unfreeze the classifier
-    for layer in [model.lin_1, model.lin_2, model.lin_3]:
-        for param in layer.parameters():
-            param.requires_grad = True
 
     # Get Evaluator
     val_evaluator = Evaluator(cfg, eval_dataloader, model, device)
@@ -74,15 +41,11 @@ def main(cfg):
                         val_evaluator,
                         device,
                         pos_weight) #s
-    trainer.train(epochs=5, lr=1e-4)
-
-    for param in model.parameters():
-        param.requires_grad = True
-
-    print("Unfreezed all layers")
-
-    trainer.train(epochs=25, lr=1e-5)
-
+    if cfg.train_mode in['finetune', 'transfer_learning']:
+        trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
+        if cfg.model != 'own_cnn':
+            trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
+    trainer.train(train_layers="all", lr=1e-6, epochs=cfg.epochs)
     
 
 
