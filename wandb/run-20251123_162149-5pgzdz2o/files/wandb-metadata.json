@@ -1,0 +1,46 @@
+{
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "CPython 3.13.9",
+  "startedAt": "2025-11-23T15:21:49.746909Z",
+  "args": [
+    "dataset.path=C:\\Users\\kevin\\IDRID_dataset",
+    "epochs=15",
+    "weight_decay=1e-4",
+    "lr=1e-4"
+  ],
+  "program": "C:\\Users\\kevin\\dl-lab-25w-team07\\diabetic_retinopathy\\main.py",
+  "codePath": "diabetic_retinopathy\\main.py",
+  "codePathLocal": "diabetic_retinopathy\\main.py",
+  "git": {
+    "remote": "https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git",
+    "commit": "894f5a7c654fcfaaf90f04fcfb341669a5ea57f2"
+  },
+  "email": "kevin3hamann@gmail.com",
+  "root": "C:\\Users\\kevin\\dl-lab-25w-team07",
+  "host": "DESKTOP-OEUJA06",
+  "executable": "C:\\Users\\kevin\\dl-lab-25w-team07\\.venv\\Scripts\\python.exe",
+  "cpu_count": 4,
+  "cpu_count_logical": 8,
+  "gpu": "NVIDIA GeForce GTX 1650",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "510458150912",
+      "used": "228379508736"
+    }
+  },
+  "memory": {
+    "total": "8419823616"
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA GeForce GTX 1650",
+      "memoryTotal": "4294967296",
+      "cudaCores": 896,
+      "architecture": "Turing",
+      "uuid": "GPU-407a3a17-eb1d-46a6-8a35-63f018a4a070"
+    }
+  ],
+  "cudaVersion": "11.7",
+  "writerId": "bkttoedri6v7z7do5h2agjzrhpya43uy"
+}

@@ -19,7 +19,7 @@ class Trainer:
         self.epochs = getattr(cfg, 'epochs', 50)
 
         self.optimizer = optim.AdamW(self.model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-        self.criterion = nn.BCEWithLogitsLoss() #turning it into regression problem
+        self.criterion = nn.BCEWithLogitsLoss() 
 
         if getattr(cfg, "use_scheduler", False):
              self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(

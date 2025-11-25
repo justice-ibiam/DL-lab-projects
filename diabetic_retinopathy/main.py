@@ -20,9 +20,10 @@ def main(cfg):
         project="dl-lab",
         name=None,  # None = W&B generiert Namen automatisch
         config={
-   #         "lr": 1e-3,
-    #        "batch_size": 64,
-     #       "epochs": 10,
+            "lr": 1e-4,
+            "batch_size": 64,
+            "epochs": 15,
+            "weight_decay": 1e-4
         }
     )
 
@@ -40,11 +41,11 @@ def main(cfg):
     # Get Model
     #ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     #checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
-    ckpt_path = "checkpoints/ckpt_final_epoch10_basic_84percent.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    ckpt_path = "checkpoints/pretrained_on_eyepacs.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
     model.load_state_dict(checkpoint["model_state"])
-    #model.load_state_dict(checkpoint["model_state"])
+    model.load_state_dict(checkpoint["model_state"])
     model.to(device)
 
     # Get Evaluator

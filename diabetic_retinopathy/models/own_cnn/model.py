@@ -1,56 +1,42 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
+from models import get_model
 
 class OwnCNN(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg, ckpt_path):
         super().__init__()
         self.depth = cfg.depth
-        self.num_classes = 5 
+        self.num_classes = cfg.num_classes
 
-        conv_layers = [nn.Conv2d(3, 4, kernel_size=5, padding='same')]
-        for i in range(self.depth):
-            conv_layers.append(ConvBlock(4 * (2 ** i), cfg.kernel_size))
+        # 1) Base model mit *alter* Architektur erstellen
+        base_model = get_model(cfg)  # oder get_model(cfg), wenn das BasicCNN zurückgibt
 
-        self.conv_layers = nn.ModuleList(conv_layers)
-        self.dropout = nn.Dropout(p=0.25)
-        self.lin_1 = nn.Linear(4 * 2 ** self.depth, 32)
-        self.lin_2 = nn.Linear(32, 8)
-        self.lin_3 = nn.Linear(8, self.num_classes - 1)  
+        # 2) Checkpoint laden
+        checkpoint = torch.load(ckpt_path, map_location="cpu")
+        old_state = checkpoint["model_state"]  # ggf. Key anpassen
 
-    def forward(self, x):
-        for layer in self.conv_layers:
-            x = layer(x)
+        # 3) state_dict filtern: alles außer lin_3 laden
+        new_state = base_model.state_dict()
+        filtered_state = {}
 
-        # Global Average Pooling
-        x = x.mean(dim=(-1, -2))
-        x = self.dropout(x)
+        for k, v in old_state.items():
+            # letzte Layer im alten Modell heißt "lin_3.*" → überspringen
+            if k.startswith("lin_3."):
+                continue
+            # nur übernehmen, wenn Key existiert und Shape passt
+            if k in new_state and new_state[k].shape == v.shape:
+                filtered_state[k] = v
 
-        x = F.relu(self.lin_1(x))
-        x = F.relu(self.lin_2(x))
-        x = self.lin_3(x) 
-  #      probs = torch.sigmoid(x)
+        # 4) Gefilterte Gewichte laden (lin_3 bleibt uninitialisiert)
+        base_model.load_state_dict(filtered_state, strict=False)
 
+        # 5) Kopf (lin_3) neu definieren, mit neuer Klassenanzahl
+        in_features = base_model.lin_3.in_features  # = 8
+        base_model.lin_3 = nn.Linear(in_features, self.num_classes)
 
-        return probs  
-
-
-class ConvBlock(nn.Module):
-    def __init__(self, c_in, kernel_size):
-        super().__init__()
-        self.conv_1 = nn.Conv2d(c_in, c_in, kernel_size, padding='same')
-        self.conv_2 = nn.Conv2d(
-            c_in,
-            2 * c_in,
-            kernel_size,
-            stride=2,
-            padding=kernel_size // 2
-        )
-        self.norm = nn.BatchNorm2d(c_in)
+        # 6) Base Model speichern
+        self.model = base_model
 
     def forward(self, x):
-        x = F.relu(self.conv_1(x))
-        x = self.norm(x)
-        x = F.relu(self.conv_2(x))
-        return x
+        return self.model(x)

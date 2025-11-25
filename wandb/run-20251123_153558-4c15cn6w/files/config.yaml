@@ -1,0 +1,53 @@
+_wandb:
+    value:
+        cli_version: 0.23.0
+        e:
+            54jh667ftm3ocypacyivp157wt4vdujj:
+                args:
+                    - dataset.path=C:\Users\kevin\IDRID_dataset
+                    - epochs=15
+                    - weight_decay=1e-4
+                    - lr=1e-5
+                codePath: diabetic_retinopathy\main.py
+                codePathLocal: diabetic_retinopathy\main.py
+                email: kevin3hamann@gmail.com
+                executable: C:\Users\kevin\dl-lab-25w-team07\.venv\Scripts\python.exe
+                git:
+                    commit: 894f5a7c654fcfaaf90f04fcfb341669a5ea57f2
+                    remote: https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git
+                host: DESKTOP-OEUJA06
+                os: Windows-10-10.0.19045-SP0
+                program: C:\Users\kevin\dl-lab-25w-team07\diabetic_retinopathy\main.py
+                python: CPython 3.13.9
+                root: C:\Users\kevin\dl-lab-25w-team07
+                startedAt: "2025-11-23T14:35:58.563552Z"
+                writerId: 54jh667ftm3ocypacyivp157wt4vdujj
+        m: []
+        python_version: 3.13.9
+        t:
+            "1":
+                - 1
+                - 41
+                - 50
+                - 51
+            "2":
+                - 1
+                - 41
+                - 50
+                - 51
+            "3":
+                - 16
+            "4": 3.13.9
+            "5": 0.23.0
+            "8":
+                - 3
+            "12": 0.23.0
+            "13": windows-amd64
+batch_size:
+    value: 64
+epochs:
+    value: 15
+lr:
+    value: 1e-05
+weight_decay:
+    value: 0.0001
