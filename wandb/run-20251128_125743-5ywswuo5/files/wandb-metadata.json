@@ -1,0 +1,22 @@
+{
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "CPython 3.13.9",
+  "startedAt": "2025-11-28T11:57:43.282372Z",
+  "args": [
+    "dataset.path=C:\\Users\\kevin\\IDRID_dataset",
+    "dataset.batch_size=32",
+    "dataset.num_classes=5"
+  ],
+  "program": "C:\\Users\\kevin\\dl-lab-25w-team07\\diabetic_retinopathy\\multiclass_main.py",
+  "codePath": "diabetic_retinopathy\\multiclass_main.py",
+  "codePathLocal": "diabetic_retinopathy\\multiclass_main.py",
+  "git": {
+    "remote": "https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git",
+    "commit": "011a1a3a9e04d2ae10e341f54c0dcf4a91486938"
+  },
+  "email": "kevin3hamann@gmail.com",
+  "root": "C:\\Users\\kevin\\dl-lab-25w-team07",
+  "host": "DESKTOP-OEUJA06",
+  "executable": "C:\\Users\\kevin\\dl-lab-25w-team07\\.venv\\Scripts\\python.exe",
+  "writerId": "jadp0oego50rgdxnkcdgujecvdj1pi6d"
+}

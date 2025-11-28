@@ -9,7 +9,7 @@ class MultiClassEvaluator:
         self.eval_loader = eval_loader
         self.model = model
         self.device = device
-        self.criterion = nn.BCEWithLogitsLoss()
+        self.criterion = nn.CrossEntropyLoss()
 
     @torch.no_grad()
     
@@ -35,7 +35,7 @@ class MultiClassEvaluator:
             total_loss += loss.item()
 
             # Compute accuracy
-            preds = torch.argmax(y_pred) 
+            preds = torch.argmax(y_pred, dim=1) 
             correct += (preds == y_true).sum().item()
 
             total += y_true.size(0)

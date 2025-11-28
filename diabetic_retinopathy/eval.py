@@ -4,6 +4,7 @@ import torch
 from datasets import get_dataset
 from models import get_model
 from evaluator import Evaluator
+from multiclass_evaluator import MultiClassEvaluator
 import numpy
 import os
 
@@ -68,6 +69,20 @@ def run_eval(cfg, model, device):
     #     break
     # exit()
     test_evaluator = Evaluator(cfg, test_dataloader, model, device)
+
+    print("Running Evaluation")
+    test_evaluator.eval()
+
+
+def run_multiclass_eval(cfg, model, device):
+
+    _, test_dataloader = get_dataset(cfg, split='test')
+    # for x, y_true in test_dataloader:
+    #     y_pred = model(x.to(device))
+    #     print("pred:", y_pred[:10].detach().cpu().numpy(), "true:", y_true[:10].numpy())
+    #     break
+    # exit()
+    test_evaluator = MultiClassEvaluator(cfg, test_dataloader, model, device)
 
     print("Running Evaluation")
     test_evaluator.eval()

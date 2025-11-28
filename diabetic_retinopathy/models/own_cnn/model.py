@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from models import get_model
+from ..basic_cnn.model import BasicCNN
 
 class OwnCNN(nn.Module):
     def __init__(self, cfg, ckpt_path):
@@ -10,10 +10,10 @@ class OwnCNN(nn.Module):
         self.num_classes = cfg.num_classes
 
         # 1) Base model mit *alter* Architektur erstellen
-        base_model = get_model(cfg)  # oder get_model(cfg), wenn das BasicCNN zurückgibt
+        base_model = BasicCNN(cfg)  # oder get_model(cfg), wenn das BasicCNN zurückgibt
 
         # 2) Checkpoint laden
-        checkpoint = torch.load(ckpt_path, map_location="cpu")
+        checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=False)
         old_state = checkpoint["model_state"]  # ggf. Key anpassen
 
         # 3) state_dict filtern: alles außer lin_3 laden
@@ -37,6 +37,12 @@ class OwnCNN(nn.Module):
 
         # 6) Base Model speichern
         self.model = base_model
+
+        # make sure to only train last layer
+        for param in self.model.parameters():
+            param.requires_grad = False
+        for param in self.model.lin_3.parameters():
+            param.requires_grad = True
 
     def forward(self, x):
         return self.model(x)

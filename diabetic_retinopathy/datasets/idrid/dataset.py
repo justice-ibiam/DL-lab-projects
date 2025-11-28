@@ -15,7 +15,7 @@ class IDRID(Dataset):
         self.image_dir = os.path.join(cfg.dataset.path,"images", ("test" if self.split == "test" else "train"))
         self.label_file= os.path.join(cfg.dataset.path,"labels",f"{( "test" if self.split == "test" else "train")}.csv")
         self.image_size = cfg.dataset.image_size
-
+        self.cfg = cfg.dataset
         self.data = pd.read_csv(self.label_file)
 
         #parameters for Ben Graham preprocessing
@@ -47,16 +47,17 @@ class IDRID(Dataset):
     def __getitem__(self, index):
         image_name = self.data.iloc[index]['Image name']
         label = int(self.data.iloc[index]['Retinopathy grade'])
-        label = 0 if label < 2 else 1
-
         if not image_name.lower().endswith(('.jpg', '.jpeg', '.png', '.tif')):
             image_name += '.jpg' 
-              
         image_path = os.path.join(self.image_dir, image_name)
         image  = Image.open(image_path).convert("RGB")
         #image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
         image = self.transform(image)
-        label = torch.tensor(label, dtype=torch.float)
+        if self.cfg.num_classes <= 2:
+            label = 0 if label < 2 else 1
+            label = torch.tensor(label, dtype=torch.float)
+        else: 
+            label = torch.tensor(label, dtype=torch.long)
         return image,label
 
 

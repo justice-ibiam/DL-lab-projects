@@ -3,6 +3,7 @@ path: /home/data/IDRID_dataset/
 batch_size: 64
 image_size: 256
 aug_rot_angle: 15
+num_classes: 2
 
 #Ben Graham preprocessing
 sigmaX: 2

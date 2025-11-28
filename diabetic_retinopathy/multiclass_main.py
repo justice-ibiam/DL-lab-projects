@@ -3,14 +3,14 @@ import torch
 from datasets import get_dataset
 from models import get_model
 from multiclass_trainer import Trainer
-from evaluator import Evaluator
-from eval import run_eval
+from multiclass_evaluator import MultiClassEvaluator
+from eval import run_eval, run_multiclass_eval
 from torch.utils.data import ConcatDataset
 from torch.utils.data import DataLoader
 import wandb
 
 
-@hydra.main(version_base=None, config_path='config', config_name='default.yaml')
+@hydra.main(version_base=None, config_path='config', config_name='multiclass.yaml')
 def main(cfg):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
@@ -20,8 +20,8 @@ def main(cfg):
         project="dl-lab",
         name=None,  # None = W&B generiert Namen automatisch
         config={
-            "lr": 1e-4,
-            "batch_size": 64,
+            "lr": 1e-3,
+            "batch_size": 32,
             "epochs": 15,
             "weight_decay": 1e-4
         }
@@ -34,25 +34,22 @@ def main(cfg):
     #ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     #checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     ckpt_path = "checkpoints/86percent_basic.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
-    checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
-    model = get_model(cfg).to(device)
-    model.load_state_dict(checkpoint["model_state"])
-    model.load_state_dict(checkpoint["model_state"])
+    model = get_model(cfg, ckpt_path).to(device)
     model.to(device)
 
     # Get Evaluator
-    val_evaluator = Evaluator(cfg, eval_dataloader, model, device)
+    val_evaluator = MultiClassEvaluator(cfg, eval_dataloader, model, device)
 
     trainer = Trainer(cfg,
                       train_dataloader,
                       model,
                       val_evaluator,
-                      device) #s
+                      device) 
 
     trainer.train()
     
 
-    run_eval(cfg, model, device)
+    run_multiclass_eval(cfg, model, device)
 
 
 

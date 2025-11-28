@@ -21,9 +21,14 @@ class GradCAM:
 
     def compute_cam(self):
         # last concolutional layer
-        target_layer = self.model.layer4[-1].conv3
+        if self.cfg.model.name == "resnet50":
+            target_layer = self.model.layer4[-1].conv3
+        else: # assuming other models are structured like BasicCNN
+            target_layer = self.model.conv_layers[-1].conv_2
+
         target_layer.register_forward_hook(self.forward_hook)
         target_layer.register_backward_hook(self.backward_hook)
+
         # forward pass
    
         output = self.model(self.input_tensor)
