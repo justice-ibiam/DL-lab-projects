@@ -58,7 +58,7 @@ class Trainer:
 
     def train(self, train_layers="fc", epochs=10, lr=1e-4):
         if self.train_mode in ["transfer_learning", 'finetune']:
-            set_trainable_layers(self.model, train_layers)
+            set_trainable_layers(self.model, train_layers, self.model_name)
         wandb.init(
             project="diabetic-retinopathy",
             name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",

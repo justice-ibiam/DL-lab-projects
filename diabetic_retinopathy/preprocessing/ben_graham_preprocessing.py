@@ -108,3 +108,44 @@ def crop_fundus_circle(image, threshold=10):
     cropped = image[y1:y2, x1:x2]
     
     return cropped
+
+def crop_fundus_circle_hough(image, dp=1.1, min_dist=200, 
+                             param1=50, param2=30, 
+                             min_radius=100, max_radius=0):
+    """
+    Robustly crop fundus image using Hough Circle detection.
+    """
+    if not isinstance(image, np.ndarray):
+        image = np.array(image)
+
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+
+    # Hough Circle Transform
+    circles = cv2.HoughCircles(
+        gray,
+        cv2.HOUGH_GRADIENT,
+        dp=dp,
+        minDist=min_dist,
+        param1=param1,
+        param2=param2,
+        minRadius=min_radius,
+        maxRadius=max_radius
+    )
+
+    # If no circle detected, return original image
+    if circles is None:
+        print(" No circle detected — returning original image.")
+        return image
+
+    circles = np.round(circles[0, :]).astype("int")
+    x, y, r = circles[0]   # select the first detected circle
+
+    # Crop to square around the circle
+    y1 = max(0, y - r)
+    y2 = min(image.shape[0], y + r)
+    x1 = max(0, x - r)
+    x2 = min(image.shape[1], x + r)
+
+    cropped = image[y1:y2, x1:x2]
+
+    return cropped

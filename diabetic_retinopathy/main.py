@@ -4,15 +4,7 @@ from datasets import get_dataset
 from models import get_model
 from trainer import Trainer
 from evaluator import Evaluator
-from eval import run_eval
-from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
-from datasets.eyepacs.dataset import EYEPACS
-from omegaconf import DictConfig
-from omegaconf.base import ContainerMetadata, Metadata
-from omegaconf.nodes import AnyNode
-import typing
-import collections
+from preprocessing.util import preprocess_idrid
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
 def main(cfg):  
@@ -22,6 +14,7 @@ def main(cfg):
         device = torch.device('mps')
     else:
         device = torch.device('cpu')
+    
     # Get Datasets
     train_dataset, train_dataloader, pos_weight = get_dataset(cfg, split='train')
     eval_dataset, eval_dataloader, _ = get_dataset(cfg, split='eval')
@@ -43,9 +36,9 @@ def main(cfg):
                         pos_weight) #s
     if cfg.train_mode in['finetune', 'transfer_learning']:
         trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
-        if cfg.model != 'own_cnn':
+        if cfg.model.name not in ['own_cnn', 'OwnCNN']:
             trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    trainer.train(train_layers="all", lr=1e-6, epochs=cfg.epochs)
+    trainer.train(train_layers="all", lr=1e-5, epochs=cfg.epochs)
     
 
 

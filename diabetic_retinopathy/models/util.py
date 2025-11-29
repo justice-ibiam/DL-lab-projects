@@ -19,7 +19,7 @@ def get_model(cfg, device):
     elif cfg.model.name=='OwnCNN':
         model = OwnCNN(cfg.model)
         if cfg.train_mode=='finetune':
-            get_checkpoint(model, device)
+            get_checkpoint(model, device, cfg.checkpoint_path)
     elif cfg.model.name == 'resnet50':
         model = get_resnet50_model(cfg)
     elif cfg.model.name=='densenet121':
@@ -40,7 +40,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
     """
 
     assert mode in ["fc", "classifier", "last_block", "all"], f"Unknown mode: {mode}"
-
+    print(f"mode: {mode} model_name: {model_name} model: {model}")
     # Freeze everything first
     for param in model.parameters():
         param.requires_grad = False
@@ -58,18 +58,22 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
             # EfficientNet classifier is Sequential: [Dropout, Linear]
             for p in model.classifier.parameters():
                 p.requires_grad = True
-        elif model_name == "own_cnn":
+        elif model_name in ["own_cnn", "OwnCNN"]:
+            print("Freezing base convolutional layer")
             for param in model.base_layer.parameters():
                 param.requires_grad = False
-
+    
             #freezing the rest of the layers
+            print("Freezing the rest of the convolutional layers")
             for param in model.conv_layers.parameters():
                 param.requires_grad = False
 
             #unfreeze the classifier
+            print("Unfreezing the classifier")
             for layer in [model.lin_1, model.lin_2, model.lin_3]:
                 for param in layer.parameters():
                     param.requires_grad = True
+                   
 
         print("Training classifier only.")
         return
@@ -96,6 +100,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
                 p.requires_grad = True
             for p in model.classifier.parameters():
                 p.requires_grad = True
+                
 
         print("Training last block + classifier.")
         return
@@ -107,8 +112,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
             param.requires_grad = True
         print("Training ALL layers.")
 
-def get_checkpoint(model, device):
-    checkpoint_path = "/Users/justicealuu/dl-lab-25w-team07/checkpoints/ckpt_final_epoch50.pt"
+def get_checkpoint(model, device, checkpoint_path):
 
     safe_types = [
         DictConfig,

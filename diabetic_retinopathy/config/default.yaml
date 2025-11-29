@@ -12,5 +12,6 @@ weight_decay: 1e-5 #new
 use_scheduler: True
 grad_clip: 1.0
 checkpoint_dir: checkpoints
+checkpoint_path: checkpoints/ckpt_final_epoch52.pt
 train_mode: pretrain
 

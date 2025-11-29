@@ -24,7 +24,7 @@ def main(cfg):
         device = torch.device('mps')
     else:
         device = torch.device('cpu')
-    model = get_model(cfg)
+    model = get_model(cfg, device)
     model.to(device)
 
     # Load checkpoint if provided
