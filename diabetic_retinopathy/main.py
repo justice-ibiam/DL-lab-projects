@@ -22,8 +22,10 @@ def main(cfg):
         config={
             "lr": 1e-4,
             "batch_size": 64,
-            "epochs": 15,
-            "weight_decay": 1e-4
+            "epochs": 10,
+            "weight_decay": 1e-1,
+            "only_fc": 0,
+            "dropout_rate": 0.33
         }
     )
 

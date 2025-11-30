@@ -15,7 +15,7 @@ class IDRID(Dataset):
         self.image_dir = os.path.join(cfg.dataset.path,"images", ("test" if self.split == "test" else "train"))
         self.label_file= os.path.join(cfg.dataset.path,"labels",f"{( "test" if self.split == "test" else "train")}.csv")
         self.image_size = cfg.dataset.image_size
-        self.cfg = cfg.dataset
+        self.cfg = cfg.model
         self.data = pd.read_csv(self.label_file)
 
         #parameters for Ben Graham preprocessing
@@ -33,15 +33,15 @@ class IDRID(Dataset):
                 transforms.RandomRotation(cfg.dataset.aug_rot_angle),
                 transforms.ColorJitter(),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.229, 0.224, 0.225]),
+                transforms.Normalize(mean=[0.3012, 0.7889, 3.0977],
+                                    std=[0.1617, 0.2423, 0.5207]),
             ])
         else:
             self.transform = transforms.Compose([
                 transforms.Resize((self.image_size, self.image_size)),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.229, 0.224, 0.225]),
+                transforms.Normalize(mean=[0.3012, 0.7889, 3.0977],
+                                    std=[0.1617, 0.2423, 0.5207]),
             ])
 
     def __getitem__(self, index):
