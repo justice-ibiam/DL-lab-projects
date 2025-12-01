@@ -45,9 +45,9 @@ class Trainer:
         }, ckpt_path)
         print(f"Saved checkpoint: {ckpt_path}")
 
-    def train(self, mode="all"):
+    def train(self, mode="all", lr = 1e-3):
         set_trainable_layers(model=self.model, mode=mode)
-
+        self.optimizer = optim.AdamW(self.model.parameters(), lr=lr, weight_decay=self.cfg.weight_decay)
         for epoch in range(1, self.cfg.epochs + 1):
             self.model.train()
             running_loss_sum = 0.0
