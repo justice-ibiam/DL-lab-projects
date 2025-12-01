@@ -46,7 +46,8 @@ def main(cfg):
                       val_evaluator,
                       device) #s
 
-    trainer.train()
+    trainer.train(mode="fc")
+    trainer.train(lr=1e-5)
     
 
     run_eval(cfg, model, device)
