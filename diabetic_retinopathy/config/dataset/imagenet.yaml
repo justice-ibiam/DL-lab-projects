@@ -1,0 +1,8 @@
+name: imagenet
+path: /home/data/imagenet/
+batch_size: 32
+image_size: 256
+aug_rot_angle: 15
+
+
+

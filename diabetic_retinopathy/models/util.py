@@ -10,8 +10,7 @@ from omegaconf.base import ContainerMetadata, Metadata
 from omegaconf.nodes import AnyNode
 import typing
 import collections
-
-
+from models.vit.util import get_vit_model, get_mae_checkpoint
 
 def get_model(cfg, device):
     if cfg.model.name == 'BasicCNN':
@@ -26,6 +25,10 @@ def get_model(cfg, device):
         model = get_densenet121_model(cfg)
     elif cfg.model.name=='efficientnet_b0':
         model = get_efficientnet_b0_model(cfg)
+    elif cfg.model.name == 'vit':
+        model = get_vit_model(cfg)
+        if cfg.train_mode == 'finetune':
+            get_mae_checkpoint(model, device, cfg.checkpoint_path)
     else: 
         raise ValueError(f'Model "{cfg.model.name}" unknown')
 
@@ -45,7 +48,6 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
     for param in model.parameters():
         param.requires_grad = False
 
-    # -----------------------------
     # FC / Classifier only
     if mode in ["fc", "classifier"]:
         if model_name == "resnet50":
@@ -58,11 +60,20 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
             # EfficientNet classifier is Sequential: [Dropout, Linear]
             for p in model.classifier.parameters():
                 p.requires_grad = True
+
+        elif model_name == 'vit':
+            for param in model.parameters():
+                param.requires_grad = False
+
+            # Unfreeze classifier head
+            for param in model.head.parameters():  # or whatever your classifier is called
+                param.requires_grad = True
+
         elif model_name in ["own_cnn", "OwnCNN"]:
             print("Freezing base convolutional layer")
             for param in model.base_layer.parameters():
                 param.requires_grad = False
-    
+            
             #freezing the rest of the layers
             print("Freezing the rest of the convolutional layers")
             for param in model.conv_layers.parameters():
@@ -111,6 +122,7 @@ def set_trainable_layers(model: nn.Module, mode: str = "fc", model_name="resnet5
         for param in model.parameters():
             param.requires_grad = True
         print("Training ALL layers.")
+        
 
 def get_checkpoint(model, device, checkpoint_path):
 

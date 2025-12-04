@@ -3,6 +3,12 @@ from .eyepacs.dataset import EYEPACS
 from torch.utils.data import random_split, DataLoader, ConcatDataset, Subset, WeightedRandomSampler
 import torch
 from torchvision import transforms
+from torch.utils.data import random_split
+from torchvision.datasets import ImageFolder
+from PIL import Image, ImageFile
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True 
+
 
 
 
@@ -12,20 +18,21 @@ def get_dataset(cfg, split='train', target_per_class=300):
     Uses the transforms defined in the IDRID Dataset class.
     """
     if cfg.dataset.name == "IDRID":
-        dataset, dataloader, pos_weight = get_idrid_dataset(cfg,split=split)
+        dataset, dataloader = get_idrid_dataset(cfg,split=split)
         
     elif cfg.dataset.name == "eyepac":
-        dataset, dataloader, pos_weight = get_eyepacs_dataset(cfg, split=split)
+        dataset, dataloader = get_eyepacs_dataset(cfg, split=split)
+    elif cfg.dataset.name == "imagenet":
+        dataset, dataloader = get_imagenet_dataset(cfg)
     else:
         print("No dataset selected")
         exit()
 
-    return dataset, dataloader, pos_weight  
+    return dataset, dataloader 
 
 
 def get_idrid_dataset(cfg,split):
     dataset = IDRID(cfg, split=None)
-    pos_weight = None
 
     if split in ['train', 'eval']:
         # Split train/val 80/20
@@ -61,11 +68,10 @@ def get_idrid_dataset(cfg,split):
                             shuffle=shuffle,
                             sampler=sampler)
     
-    return dataset, dataloader, pos_weight
+    return dataset, dataloader
 
 def get_eyepacs_dataset(cfg, split="train"):
     dataset = EYEPACS(cfg, split=split)
-    pos_weight = None
 
     if split in ['train', 'eval']:
         if split == 'train':
@@ -100,4 +106,65 @@ def get_eyepacs_dataset(cfg, split="train"):
                             shuffle=shuffle,
                             sampler=sampler)
     
-    return dataset, dataloader, pos_weight   
+    return dataset, dataloader  
+
+def get_imagenet_dataset(cfg, split="train"):
+    dataset = ImageFolder(cfg.dataset.path, )
+
+    train_transforms = transforms.Compose([
+        transforms.RandomResizedCrop(cfg.dataset.image_size),
+        transforms.RandomHorizontalFlip(),
+        transforms.ToTensor(),
+        # transforms.Normalize(
+        #     mean=[0.485, 0.456, 0.406],
+        #     std=[0.229, 0.224, 0.225]
+        # ),
+    ])
+
+    val_transforms = transforms.Compose([
+        transforms.Resize(cfg.dataset.image_size),
+        transforms.CenterCrop(cfg.dataset.image_size),
+        transforms.ToTensor(),
+        # transforms.Normalize(
+        #     mean=[0.485, 0.456, 0.406],
+        #     std=[0.229, 0.224, 0.225]
+        # ),
+    ])
+
+    total_len = len(dataset)
+    train_len = int(0.9 * total_len)
+    val_len = total_len - train_len
+
+    train_dataset, val_dataset = random_split(dataset, [train_len, val_len]) 
+
+    train_dataset.dataset.transform = train_transforms
+    val_dataset.dataset.transform   = val_transforms
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=cfg.dataset.batch_size,
+        shuffle=True,
+        num_workers=0,
+        pin_memory=True
+    )
+
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=cfg.dataset.batch_size,
+        shuffle=False,
+        num_workers=0,
+        pin_memory=True
+    )
+
+    if split=="train":
+        return train_dataset, train_loader
+    else:
+        return val_dataset, val_loader
+
+def safe_loader(path):
+    try:
+        return Image.open(path).convert("RGB")
+    except Exception as e:
+        print(f"Warning: skipping corrupted image {path}")
+        # Return a black image of the right size
+        return torch.zeros(3, 256, 256)  # Adjust size to match your image_size

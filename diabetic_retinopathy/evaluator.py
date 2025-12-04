@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+from torch.cuda.amp import autocast
 
 
 class Evaluator:
@@ -9,6 +10,8 @@ class Evaluator:
         self.model = model
         self.device = device
         self.criterion = nn.BCEWithLogitsLoss()
+        self.train_mode = cfg.train_mode
+        self.model_name = cfg.model.name
         
 
     @torch.no_grad()
@@ -24,14 +27,21 @@ class Evaluator:
 
         for x, y_true in self.eval_loader:
             x = x.to(self.device)
+            # print(f"model: {self.model_name}  mode: {self.train_mode}")
 
             # convert 0–4 → binary 0/1
-            y_true = (y_true > 0).float().view(-1).to(self.device)
+            # y_true = (y_true > 0).float().view(-1).to(self.device)
 
-            logits = self.model(x).view(-1)
+            if self.model_name == 'vit' and self.train_mode == 'finetune':
+                    y_true = (y_true > 0).float().unsqueeze(1).to(self.device)
+                    logits = self.model.forward_classifier(x)
+                    loss = self.criterion(logits, y_true)
+            else:
+                y_true = (y_true > 0).float().view(-1).to(self.device)
+                logits = self.model(x).view(-1)
 
-            # BCE loss
-            loss = self.criterion(logits, y_true)
+                # BCE loss
+                loss = self.criterion(logits, y_true)
 
             # prediction
             probs = torch.sigmoid(logits)

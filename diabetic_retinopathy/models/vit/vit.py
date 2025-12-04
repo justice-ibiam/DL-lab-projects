@@ -12,7 +12,7 @@ class PatchEmbed(nn.Module):
     Output shapes:
       patches: (B, N_patches, embed_dim)
     """
-    def __init__(self, img_size=2, patch_size=16, in_chans=3, embed_dim=768):
+    def __init__(self, img_size=256, patch_size=16, in_chans=3, embed_dim=768):
         super().__init__()
         assert img_size % patch_size == 0, "img_size must be divisible by patch_size"
         self.img_size = img_size
@@ -30,6 +30,22 @@ class PatchEmbed(nn.Module):
         B, E, H_p, W_p = x.shape
         # flatten patches and transpose -> (B, N_patches, embed_dim)
         x = x.flatten(2).transpose(1, 2)
+        return x
+    
+    def unpatchify(self, x):
+        """
+        x: (B, N, patch_dim)  # N = num_patches, patch_dim = C * patch_size * patch_size
+        returns: (B, C, H, W)
+        """
+        B, N, patch_dim = x.shape
+        C = self.proj.in_channels
+        p = self.patch_size
+        H = W = self.img_size
+        h = H // p
+        w = W // p
+        x = x.reshape(B, h, w, C, p, p)   # (B, H//p, W//p, C, p, p)
+        x = x.permute(0, 3, 1, 4, 2, 5)   # (B, C, H//p, p, W//p, p)
+        x = x.reshape(B, C, H, W)         # (B, C, H, W)
         return x
 
 
@@ -100,7 +116,7 @@ class DropPath(nn.Module):
 
 class VisionTransformer(nn.Module):
     def __init__(self,
-                 img_size=224,
+                 img_size=256,
                  patch_size=16,
                  in_chans=3,
                  num_classes=1000,
@@ -128,7 +144,7 @@ class VisionTransformer(nn.Module):
         self.pos_drop = nn.Dropout(p=drop_rate)
 
         # Build transformer blocks
-        dpr = [x.item() for x in torch.linspace(0, drop_path_rate, depth)]  # stochastic depth decay rule
+        dpr = [x.item() for x in torch.linspace(0, drop_path_rate, depth)] 
         self.blocks = nn.ModuleList([
             TransformerBlock(embed_dim=embed_dim, num_heads=num_heads, mlp_ratio=mlp_ratio,
                              qkv_bias=qkv_bias, drop=drop_rate, attn_drop=attn_drop_rate, drop_path=dpr[i])
@@ -169,20 +185,20 @@ class VisionTransformer(nn.Module):
           logits: (B, num_classes)
         """
         B = x.shape[0]
-        x = self.patch_embed(x)              # (B, N, E)
+        x = self.patch_embed(x)             
         # prepend class token: expand cls_token for batch
-        cls_tokens = self.cls_token.expand(B, -1, -1)  # (B, 1, E)
-        x = torch.cat((cls_tokens, x), dim=1)          # (B, 1+N, E)
+        cls_tokens = self.cls_token.expand(B, -1, -1) 
+        x = torch.cat((cls_tokens, x), dim=1)          
         # add positional embedding
-        x = x + self.pos_embed                        # broadcast (1, 1+N, E)
+        x = x + self.pos_embed                        
         x = self.pos_drop(x)
 
         # Transformer blocks
         for blk in self.blocks:
             x = blk(x)
 
-        x = self.norm(x)           # (B, 1+N, E)
-        cls = x[:, 0]              # (B, E) -> take class token
-        pre_logits = self.pre_logits(cls)  # optional representation layer
-        logits = self.head(pre_logits)     # (B, num_classes)
+        x = self.norm(x)          
+        cls = x[:, 0]              
+        pre_logits = self.pre_logits(cls)  
+        logits = self.head(pre_logits)    
         return logits
