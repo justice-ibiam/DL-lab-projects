@@ -53,7 +53,7 @@ class Trainer:
             print("\nCollecting parameters...")
             for name, param in model.named_parameters():
                 if not param.requires_grad:
-                    print(f"  ⚠️  SKIPPING (frozen): {name}")
+                    print(f"  SKIPPING (frozen): {name}")
                     continue
                 
                 # Check if parameter belongs to head by checking name
@@ -84,7 +84,7 @@ class Trainer:
             
             if len(encoder_params) < 100:
                 print(f"\n{'='*70}")
-                print(f"⚠️  CRITICAL WARNING")
+                print(f"  CRITICAL WARNING")
                 print(f"{'='*70}")
                 print(f"Only {len(encoder_params)} encoder parameters found!")
                 print(f"Expected: ~152 encoder parameter tensors")
@@ -96,8 +96,9 @@ class Trainer:
                 print(f"{'='*70}\n")
             
             # Use appropriate learning rates
-            encoder_lr = 1e-4  # Higher than before for better encoder learning
-            head_lr = 5e-2     # High for fast head adaptation
+            # Reduced head_lr to prevent "always predict one class" issue
+            encoder_lr = 1e-4  # Good for encoder learning
+            head_lr = 1e-3     # Reduced from 5e-2 (was too aggressive)
             
             self.optimizer = torch.optim.AdamW([
                 {'params': encoder_params, 'lr': encoder_lr, 'weight_decay': 1e-5},

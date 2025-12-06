@@ -76,7 +76,7 @@ def main(cfg):
     print(f"Trainable parameters: {trainable_params:,}")
     
     if trainable_params != total_params:
-        print(f"\n⚠️  WARNING: Not all parameters are trainable!")
+        print(f"\n  WARNING: Not all parameters are trainable!")
         print(f"   {total_params - trainable_params:,} parameters are frozen")
         
         # Force unfreeze
@@ -117,7 +117,7 @@ def main(cfg):
     print(f"  Trainable in model: {sum(1 for p in model.parameters() if p.requires_grad)}")
     
     if opt_param_count < 100:
-        print(f"  ⚠️  CRITICAL ERROR: Optimizer only has {opt_param_count} parameters!")
+        print(f"    CRITICAL ERROR: Optimizer only has {opt_param_count} parameters!")
         print(f"     Expected: ~154 parameters (152 encoder + 2 head)")
         print(f"     The encoder is NOT being trained!")
         raise RuntimeError("Optimizer doesn't contain encoder parameters!")
