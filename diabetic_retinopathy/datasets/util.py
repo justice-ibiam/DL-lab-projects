@@ -20,7 +20,7 @@ def get_dataset(cfg, split='train', target_per_class=300):
     if cfg.dataset.name == "IDRID":
         dataset, dataloader = get_idrid_dataset(cfg,split=split)
         
-    elif cfg.dataset.name == "eyepac":
+    elif cfg.dataset.name == "eyepacs":
         dataset, dataloader = get_eyepacs_dataset(cfg, split=split)
     elif cfg.dataset.name == "imagenet":
         dataset, dataloader = get_imagenet_dataset(cfg)
