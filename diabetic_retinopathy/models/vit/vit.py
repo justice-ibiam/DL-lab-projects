@@ -134,6 +134,7 @@ class VisionTransformer(nn.Module):
         # Patch embedding module
         self.patch_embed = PatchEmbed(img_size=img_size, patch_size=patch_size,
                                       in_chans=in_chans, embed_dim=embed_dim)
+        self.embed_dim = embed_dim
         num_patches = self.patch_embed.num_patches
 
         # Class token: a learned embedding that summarizes the image
@@ -170,8 +171,9 @@ class VisionTransformer(nn.Module):
         nn.init.trunc_normal_(self.pos_embed, std=0.02)
         nn.init.trunc_normal_(self.cls_token, std=0.02)
         # Initialize head to small values
-        nn.init.zeros_(self.head.weight)
+        nn.init.trunc_normal_(self.head.weight, std=0.02)
         nn.init.zeros_(self.head.bias)
+
         # Patch embed conv init
         nn.init.xavier_uniform_(self.patch_embed.proj.weight)
         if self.patch_embed.proj.bias is not None:

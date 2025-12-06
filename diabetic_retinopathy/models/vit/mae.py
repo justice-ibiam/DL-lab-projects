@@ -1,5 +1,6 @@
 import torch
 import torch.nn as nn
+import math
 
 class MAE(nn.Module):
     def __init__(
@@ -132,5 +133,80 @@ class MAE(nn.Module):
             x = blk(x)
         x = self.encoder.norm(x)
         cls_emb = x[:, 0, :]
-        logits = self.head(cls_emb)  # (B, 1)
-        return logits   
+        logits = self.head(cls_emb)
+        return logits
+
+
+    
+    def convert_to_classifier(self, num_classes):
+        """
+        Convert MAE model to a classifier by:
+        1. Removing decoder components
+        2. Reinitializing positional embeddings and cls token  
+        3. Adding a new classification head with proper initialization
+        """
+        print(f"\nConverting MAE to classifier...")
+        
+        # 1. Remove MAE decoder components
+        decoder_attrs = [
+            "decoder", "decoder_norm", "decoder_pred",
+            "decoder_embed", "mask_token", "decoder_pos_embed"
+        ]
+        for attr in decoder_attrs:
+            if hasattr(self, attr):
+                delattr(self, attr)
+                print(f"  ✓ Removed {attr}")
+
+        # 2. Re-initialize CLS token with larger std to increase variance
+        if hasattr(self.encoder, "cls_token"):
+            nn.init.trunc_normal_(self.encoder.cls_token, std=0.05)
+            print(f"  ✓ Reinitialized cls_token (std=0.05)")
+
+        # 3. Re-initialize positional embedding
+        if hasattr(self.encoder, "pos_embed"):
+            nn.init.trunc_normal_(self.encoder.pos_embed, std=0.05)
+            print(f"  ✓ Reinitialized pos_embed (std=0.05)")
+
+        # 4. Replace the encoder's existing head with a new classification head
+        # Use LARGE initialization to break symmetry and ensure diverse predictions
+        new_head = nn.Linear(self.encoder.embed_dim, num_classes)
+        
+        # Large weight initialization to amplify encoder differences
+        nn.init.normal_(new_head.weight, mean=0.0, std=0.5)
+        
+        if new_head.bias is not None:
+            # Initialize bias to account for class imbalance
+            # With 80% negative class, logit ~ -1.4 gives prob ~ 0.20
+            nn.init.constant_(new_head.bias, -1.4)
+        
+        # CRITICAL: Store head in BOTH places for compatibility
+        self.head = new_head
+        self.encoder.head = new_head
+        
+        # Ensure head is trainable
+        for param in self.head.parameters():
+            param.requires_grad = True
+        
+        print(f"\n  ✓ Created new classification head:")
+        print(f"     Output classes: {num_classes}")
+        print(f"     Input dim: {self.encoder.embed_dim}")
+        print(f"     Parameters: {sum(p.numel() for p in self.head.parameters()):,}")
+        print(f"     Weight init: std=0.5")
+        print(f"     Bias init: -1.4")
+        
+        # Test the initial predictions to verify diversity
+        with torch.no_grad():
+            test_input = torch.randn(10, self.encoder.embed_dim) * 0.5
+            test_logits = self.head(test_input)
+            test_probs = torch.sigmoid(test_logits)
+            
+            print(f"\n  Initial head output test (10 random inputs):")
+            print(f"     Logit range: [{test_logits.min().item():.3f}, {test_logits.max().item():.3f}]")
+            print(f"     Logit std: {test_logits.std().item():.3f}")
+            print(f"     Prob range: [{test_probs.min().item():.3f}, {test_probs.max().item():.3f}]")
+            print(f"     Prob mean: {test_probs.mean().item():.3f}")
+            
+            if test_logits.std().item() < 0.2:
+                print(f"     ⚠️  Warning: Initial logit std is low. May need larger init.")
+        
+        print(f"\n✓ Conversion complete")
