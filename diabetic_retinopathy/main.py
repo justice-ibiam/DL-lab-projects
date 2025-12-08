@@ -10,6 +10,11 @@ from models.vit.vit import VisionTransformer
 import torch.nn as nn
 from collections import Counter
 
+import os
+import shutil
+import pandas as pd
+
+
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
 def main(cfg):
     if torch.cuda.is_available():
@@ -30,41 +35,39 @@ def main(cfg):
     print("Analyzing class distribution...")
     print("="*60)
     
-    train_labels = []
-    for _, label in train_dataset:
-        # Convert to binary (0 = no DR, 1 = any DR)
-        train_labels.append(1 if label > 0 else 0)
+    # train_labels = []
+    # for _, label in train_dataset:
+    #     # Convert to binary (0 = no DR, 1 = any DR)
+    #     train_labels.append(1 if label > 0 else 0)
     
-    class_counts = Counter(train_labels)
-    num_negative = class_counts[0]
-    num_positive = class_counts[1]
+    # class_counts = Counter(train_labels)
+    # num_negative = class_counts[0]
+    # num_positive = class_counts[1]
     
-    # Calculate positive weight to balance classes
-    pos_weight = torch.tensor([num_negative / num_positive]).to(device)
+    # # Calculate positive weight to balance classes
+    # pos_weight = torch.sqrt(torch.tensor([num_negative / num_positive])).to(device)
     
-    print(f"Class distribution:")
-    print(f"  Negative (no DR): {num_negative:,} ({num_negative/len(train_labels)*100:.1f}%)")
-    print(f"  Positive (any DR): {num_positive:,} ({num_positive/len(train_labels)*100:.1f}%)")
-    print(f"  Positive weight: {pos_weight.item():.3f}")
-    print(f"  (This will make the loss penalize false negatives {pos_weight.item():.1f}x more)")
-    print("="*60 + "\n")
+    # print(f"Class distribution:")
+    # print(f"  Negative (no DR): {num_negative:,} ({num_negative/len(train_labels)*100:.1f}%)")
+    # print(f"  Positive (any DR): {num_positive:,} ({num_positive/len(train_labels)*100:.1f}%)")
+    # print(f"  Positive weight: {pos_weight.item():.3f}")
+    # print(f"  (This will make the loss penalize false negatives {pos_weight.item():.1f}x more)")
+    # print("="*60 + "\n")
 
     # Get Model - this creates MAE architecture
     print("\nCreating model...")
     model = get_model(cfg, device)
     
-    # Load pretrained weights if in finetune mode
-    # (This is already done in get_model via get_mae_checkpoint)
-    
-    # CRITICAL: Convert to classifier BEFORE creating optimizer
-    print("\nConverting MAE to classifier...")
-    model.convert_to_classifier(num_classes=1)
+    if cfg.model.name == 'vit' and cfg.train_mode == 'finetune':
+        # CRITICAL: Convert to classifier BEFORE creating optimizer
+        print("\nConverting MAE to classifier...")
+        model.convert_to_classifier(num_classes=1)
     
     # Move to device AFTER conversion
     print(f"Moving model to {device}...")
     model.to(device)
     
-    # VERIFY: Check trainability
+
     print("\n" + "="*70)
     print("Parameter Verification")
     print("="*70)
@@ -108,19 +111,19 @@ def main(cfg):
                       model,
                       val_evaluator,
                       device,
-                      pos_weight=pos_weight)  # Pass pos_weight
+                      pos_weight=None)  # Pass pos_weight
     
     # VERIFY: Check that optimizer has correct number of parameters
-    opt_param_count = sum(len(g['params']) for g in trainer.optimizer.param_groups)
-    print(f"\nOptimizer verification:")
-    print(f"  Parameters in optimizer: {opt_param_count}")
-    print(f"  Trainable in model: {sum(1 for p in model.parameters() if p.requires_grad)}")
+    # opt_param_count = sum(len(g['params']) for g in trainer.optimizer.param_groups)
+    # print(f"\nOptimizer verification:")
+    # print(f"  Parameters in optimizer: {opt_param_count}")
+    # print(f"  Trainable in model: {sum(1 for p in model.parameters() if p.requires_grad)}")
     
-    if opt_param_count < 100:
-        print(f"    CRITICAL ERROR: Optimizer only has {opt_param_count} parameters!")
-        print(f"     Expected: ~154 parameters (152 encoder + 2 head)")
-        print(f"     The encoder is NOT being trained!")
-        raise RuntimeError("Optimizer doesn't contain encoder parameters!")
+    # if opt_param_count < 100:
+    #     print(f"    CRITICAL ERROR: Optimizer only has {opt_param_count} parameters!")
+    #     print(f"     Expected: ~154 parameters (152 encoder + 2 head)")
+    #     print(f"     The encoder is NOT being trained!")
+    #     raise RuntimeError("Optimizer doesn't contain encoder parameters!")
     
     if cfg.model.name == 'vit' and cfg.train_mode == 'pretrain':
         trainer.pretrain_mae()

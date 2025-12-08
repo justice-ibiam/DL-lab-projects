@@ -1,6 +1,6 @@
 from .idrid.dataset import IDRID
 from .eyepacs.dataset import EYEPACS
-from torch.utils.data import random_split, DataLoader, ConcatDataset, Subset, WeightedRandomSampler
+from torch.utils.data import random_split, DataLoader, ConcatDataset, Subset, WeightedRandomSampler, Dataset
 import torch
 from torchvision import transforms
 from torch.utils.data import random_split
@@ -9,6 +9,16 @@ from PIL import Image, ImageFile
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True 
 
+class ImageOnlyDataset(Dataset):
+    def __init__(self, imagefolder):
+        self.imagefolder = imagefolder
+
+    def __len__(self):
+        return len(self.imagefolder)
+
+    def __getitem__(self, idx):
+        img, _ = self.imagefolder[idx]   # discard label
+        return img                       # return only image
 
 
 
@@ -24,6 +34,8 @@ def get_dataset(cfg, split='train', target_per_class=300):
         dataset, dataloader = get_eyepacs_dataset(cfg, split=split)
     elif cfg.dataset.name == "imagenet":
         dataset, dataloader = get_imagenet_dataset(cfg)
+    elif cfg.dataset.name == "eyepac_mae":
+        dataset, dataloader = get_eyepac_mae_dataset(cfg)
     else:
         print("No dataset selected")
         exit()
@@ -144,7 +156,7 @@ def get_imagenet_dataset(cfg, split="train"):
         train_dataset,
         batch_size=cfg.dataset.batch_size,
         shuffle=True,
-        num_workers=0,
+        num_workers=2,
         pin_memory=True
     )
 
@@ -168,3 +180,51 @@ def safe_loader(path):
         print(f"Warning: skipping corrupted image {path}")
         # Return a black image of the right size
         return torch.zeros(3, 256, 256)  # Adjust size to match your image_size
+    
+def get_eyepac_mae_dataset(cfg, split="train"):
+    base_dataset = ImageFolder(cfg.dataset.path)
+
+    train_transforms = transforms.Compose([
+        transforms.RandomResizedCrop(cfg.dataset.image_size),
+        transforms.RandomHorizontalFlip(),
+        transforms.ToTensor(),
+    ])
+
+    val_transforms = transforms.Compose([
+        transforms.Resize(cfg.dataset.image_size),
+        transforms.CenterCrop(cfg.dataset.image_size),
+        transforms.ToTensor(),
+    ])
+
+    total_len = len(base_dataset)
+    train_len = int(0.9 * total_len)
+    val_len = total_len - train_len
+
+    train_dataset, val_dataset = random_split(base_dataset, [train_len, val_len])
+
+    # set transforms
+    train_dataset.dataset.transform = train_transforms
+    val_dataset.dataset.transform   = val_transforms
+
+    #  wrap in ImageOnlyDataset so labels are removed
+    train_dataset = ImageOnlyDataset(train_dataset)
+    val_dataset   = ImageOnlyDataset(val_dataset)
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=cfg.dataset.batch_size,
+        shuffle=True,
+        num_workers=0,
+        pin_memory=True
+    )
+
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=cfg.dataset.batch_size,
+        shuffle=False,
+        num_workers=0,
+        pin_memory=True
+    )
+
+    return (train_dataset, train_loader) if split=="train" else (val_dataset, val_loader)
+

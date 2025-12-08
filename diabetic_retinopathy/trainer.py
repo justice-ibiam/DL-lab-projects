@@ -14,6 +14,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from torchvision.utils import make_grid
 from torch.cuda.amp import autocast
+from losses.BalancedBCELoss.loss import BalancedBCELoss
 
 class Trainer:
     def __init__(self, cfg, train_loader, model, evaluator, device, pos_weight=None):
@@ -32,119 +33,161 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = getattr(cfg, "epochs", 50)
 
-        # Use class weights if provided
-        if pos_weight is not None:
-            self.criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
-            print(f"Loss function: BCEWithLogitsLoss with pos_weight={pos_weight.item():.3f}")
-        else:
-            self.criterion = nn.BCEWithLogitsLoss()
-            print(f"Loss function: BCEWithLogitsLoss (no class weights)")
-
-        # Setup optimizer with differential learning rates for fine-tuning
-        if self.model_name == 'vit' and self.train_mode == 'finetune':
-            print("\n" + "="*70)
-            print("Setting up optimizer for ViT fine-tuning")
-            print("="*70)
+        if cfg.train_mode == "pretrain":
+            # Gradient accumulation settings
+            self.accumulation_steps = cfg.get('accumulation_steps', 4)
+            self.effective_batch_size = cfg.dataset.batch_size * self.accumulation_steps
             
-            encoder_params = []
-            head_params = []
+            # Optimizer (adjust LR for effective batch size)
+            base_lr = 1.5e-4
+            # Scale LR with effective batch size
+            scaled_lr = base_lr * (self.effective_batch_size / 256)  # 256 is reference
+            scaled_lr = max(scaled_lr, 5e-5)  # Don't go too low
             
-            # Collect ALL parameters - be explicit about what we're collecting
-            print("\nCollecting parameters...")
-            for name, param in model.named_parameters():
-                if not param.requires_grad:
-                    print(f"  SKIPPING (frozen): {name}")
-                    continue
-                
-                # Check if parameter belongs to head by checking name
-                if 'head' in name:
-                    head_params.append(param)
-                    if len(head_params) <= 5:  # Only print first few
-                        print(f"  HEAD: {name} (shape: {param.shape})")
-                else:
-                    encoder_params.append(param)
-                    if len(encoder_params) <= 5:  # Only print first few
-                        print(f"  ENCODER: {name} (shape: {param.shape})")
-            
-            if len(encoder_params) > 5:
-                print(f"  ... and {len(encoder_params) - 5} more encoder parameters")
-            if len(head_params) > 5:
-                print(f"  ... and {len(head_params) - 5} more head parameters")
-            
-            print(f"\nParameter collection summary:")
-            print(f"  Encoder params collected: {len(encoder_params)}")
-            print(f"  Head params collected: {len(head_params)}")
-            
-            # Validate
-            if len(head_params) == 0:
-                raise RuntimeError(
-                    "No head parameters found! "
-                    "Make sure convert_to_classifier() was called."
-                )
-            
-            if len(encoder_params) < 100:
-                print(f"\n{'='*70}")
-                print(f"  CRITICAL WARNING")
-                print(f"{'='*70}")
-                print(f"Only {len(encoder_params)} encoder parameters found!")
-                print(f"Expected: ~152 encoder parameter tensors")
-                print(f"This means the encoder is NOT being trained!")
-                print(f"\nPossible causes:")
-                print(f"  1. Encoder parameters are frozen (requires_grad=False)")
-                print(f"  2. Model checkpoint loading failed")
-                print(f"  3. Model structure is incorrect")
-                print(f"{'='*70}\n")
-            
-            # Use appropriate learning rates
-            # Reduced head_lr to prevent "always predict one class" issue
-            encoder_lr = 1e-4  # Good for encoder learning
-            head_lr = 1e-3     # Reduced from 5e-2 (was too aggressive)
-            
-            self.optimizer = torch.optim.AdamW([
-                {'params': encoder_params, 'lr': encoder_lr, 'weight_decay': 1e-5},
-                {'params': head_params, 'lr': head_lr, 'weight_decay': 1e-5}
-            ])
-            
-            print(f"\n✓ Optimizer created:")
-            print(f"  Group 0 (encoder): {len(encoder_params)} params, lr={encoder_lr:.2e}")
-            print(f"  Group 1 (head): {len(head_params)} params, lr={head_lr:.2e}")
-            print("="*70)
-        else:
-            self.optimizer = torch.optim.AdamW(
-                filter(lambda p: p.requires_grad, model.parameters()),
-                lr=self.lr,
-                weight_decay=self.weight_decay
+            self.optimizer = optim.AdamW(
+                model.parameters(),
+                lr=scaled_lr,
+                weight_decay=0.05,
+                betas=(0.9, 0.95)
             )
-            print(f"\nOptimizer created with lr={self.lr}")
+            
+            print(f"\n Trainer initialized with gradient accumulation:")
+            print(f"  Physical batch: {cfg.dataset.batch_size}")
+            print(f"  Effective batch: {self.effective_batch_size}")
+            print(f"  Learning rate: {scaled_lr:.6f}")
+        else:
+            # Use class weights if provided
+            if pos_weight is not None:
+                pos_weight_tensor = torch.tensor([pos_weight]).to(device)
+                
+                # Use balanced loss that prevents all-positive predictions
+                self.criterion = BalancedBCELoss(
+                    pos_weight=pos_weight_tensor,
+                    target_pos_rate=0.196,
+                    reg_strength=1.0  # Strong regularization to force balance
+                )
+            else:
+                self.criterion = nn.BCEWithLogitsLoss()
+                print(f"Loss function: BCEWithLogitsLoss (no class weights)")
+
+            # Setup optimizer with differential learning rates for fine-tuning
+            if self.model_name == 'vit' and self.train_mode == 'finetune':
+                print("\n" + "="*70)
+                print("Setting up optimizer for ViT fine-tuning")
+                print("="*70)
+                
+                encoder_params = []
+                head_params = []
+                
+                # Collect ALL parameters - be explicit about what we're collecting
+                print("\nCollecting parameters...")
+                for name, param in model.named_parameters():
+                    if not param.requires_grad:
+                        print(f"  SKIPPING (frozen): {name}")
+                        continue
+                    
+                    # Check if parameter belongs to head by checking name
+                    if 'head' in name:
+                        head_params.append(param)
+                        if len(head_params) <= 5:  # Only print first few
+                            print(f"  HEAD: {name} (shape: {param.shape})")
+                    else:
+                        encoder_params.append(param)
+                        if len(encoder_params) <= 5:  # Only print first few
+                            print(f"  ENCODER: {name} (shape: {param.shape})")
+                
+                if len(encoder_params) > 5:
+                    print(f"  ... and {len(encoder_params) - 5} more encoder parameters")
+                if len(head_params) > 5:
+                    print(f"  ... and {len(head_params) - 5} more head parameters")
+                
+                print(f"\nParameter collection summary:")
+                print(f"  Encoder params collected: {len(encoder_params)}")
+                print(f"  Head params collected: {len(head_params)}")
+                
+                # Validate
+                if len(head_params) == 0:
+                    raise RuntimeError(
+                        "No head parameters found! "
+                        "Make sure convert_to_classifier() was called."
+                    )
+                
+                if len(encoder_params) < 100:
+                    print(f"\n{'='*70}")
+                    print(f"  CRITICAL WARNING")
+                    print(f"{'='*70}")
+                    print(f"Only {len(encoder_params)} encoder parameters found!")
+                    print(f"Expected: ~152 encoder parameter tensors")
+                    print(f"This means the encoder is NOT being trained!")
+                    print(f"\nPossible causes:")
+                    print(f"  1. Encoder parameters are frozen (requires_grad=False)")
+                    print(f"  2. Model checkpoint loading failed")
+                    print(f"  3. Model structure is incorrect")
+                    print(f"{'='*70}\n")
+                
+                # Use appropriate learning rates
+                # Reduced head_lr to prevent "always predict one class" issue
+                encoder_lr = 2e-4  # Good for encoder learning
+                head_lr = 5e-4     # Reduced from 5e-2 (was too aggressive)
+                
+                self.optimizer = torch.optim.AdamW([
+                    {'params': encoder_params, 'lr': encoder_lr, 'weight_decay': 1e-5},
+                    {'params': head_params, 'lr': head_lr, 'weight_decay': 1e-5}
+                ])
+                
+                print(f"\n Optimizer created:")
+                print(f"  Group 0 (encoder): {len(encoder_params)} params, lr={encoder_lr:.2e}")
+                print(f"  Group 1 (head): {len(head_params)} params, lr={head_lr:.2e}")
+                print("="*70)
+            else:
+                self.optimizer = torch.optim.AdamW(
+                    filter(lambda p: p.requires_grad, model.parameters()),
+                    lr=self.lr,
+                    weight_decay=self.weight_decay
+                )
+                print(f"\nOptimizer created with lr={self.lr}")
+            
+            # Verify optimizer
+            seen = set()
+            for i, g in enumerate(self.optimizer.param_groups):
+                print(f"  group {i}: {len(g['params'])} params, lr={g.get('lr'):.2e}")
+                for p in g['params']:
+                    assert id(p) not in seen, "duplicate param!"
+                    seen.add(id(p))
+            print("  ✓ No duplicates in optimizer")
+
+            self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+                self.optimizer, mode="min", factor=0.5, patience=3
+            )
+
+            self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
+            self.best_val_loss = float("inf")
+
+    def save_checkpoint(self, epoch, loss, is_best=False):
+        """Save model checkpoint."""
+        from pathlib import Path
         
-        # Verify optimizer
-        seen = set()
-        for i, g in enumerate(self.optimizer.param_groups):
-            print(f"  group {i}: {len(g['params'])} params, lr={g.get('lr'):.2e}")
-            for p in g['params']:
-                assert id(p) not in seen, "duplicate param!"
-                seen.add(id(p))
-        print("  ✓ No duplicates in optimizer")
-
-        self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            self.optimizer, mode="min", factor=0.5, patience=3
-        )
-
-        self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
-        self.best_val_loss = float("inf")
-
-    def save_checkpoint(self, epoch, tag="best"):
-        if not self.checkpoint_dir:
-            return
-        os.makedirs(self.checkpoint_dir, exist_ok=True)
-        ckpt_path = os.path.join(self.checkpoint_dir, f"ckpt_{tag}_epoch{epoch}.pt")
-        torch.save({
-            "epoch": epoch,
-            "model_state": self.model.state_dict(),
-            "optimizer_state": self.optimizer.state_dict(),
-            "cfg": self.cfg,
-        }, ckpt_path)
-        print(f"Saved checkpoint: {ckpt_path}")
+        checkpoint_dir = Path(self.cfg.get('checkpoint_dir', './checkpoints'))
+        checkpoint_dir.mkdir(parents=True, exist_ok=True)
+        
+        checkpoint = {
+            'epoch': epoch,
+            'model_state_dict': self.model.state_dict(),
+            'optimizer_state_dict': self.optimizer.state_dict(),
+            'loss': loss,
+            'config': self.cfg
+        }
+        
+        # Save latest
+        torch.save(checkpoint, checkpoint_dir / 'mae_latest.pt')
+        
+        # Save best
+        if is_best:
+            torch.save(checkpoint, checkpoint_dir / 'mae_best.pt')
+        
+        # Save periodic
+        if epoch % 10 == 0:
+            torch.save(checkpoint, checkpoint_dir / f'mae_epoch{epoch}.pt')
 
     def train(self, train_layers="fc", epochs=10, lr=1e-4):
         print(f"\n{'='*60}")
@@ -239,7 +282,7 @@ class Trainer:
                 if val_loss < self.best_val_loss:
                     self.best_val_loss = val_loss
                     self.save_checkpoint(epoch, tag="best")
-                    print(f"  ✓ New best model saved (val_loss: {val_loss:.4f})")
+                    print(f"   New best model saved (val_loss: {val_loss:.4f})")
             
             print(f"{'='*60}\n")
 
@@ -251,66 +294,137 @@ class Trainer:
         # wandb.finish()
 
 
-    def patchify(self, imgs, patch_size=16):
-        B, C, H, W = imgs.shape
-        assert H % patch_size == 0
 
-        p = patch_size
-        h = H // p
-        w = W // p
-
-        patches = imgs.reshape(B, C, h, p, w, p)
-        patches = patches.permute(0, 2, 4, 1, 3, 5)
-        patches = patches.reshape(B, h*w, C*p*p)
-        return patches
-
+    
+    # def patchify(self, imgs):
+    #     """
+    #     Convert images to patches.
+        
+    #     Args:
+    #         imgs: (B, 3, H, W)
+    #     Returns:
+    #         patches: (B, num_patches, patch_size*patch_size*3)
+    #     """
+    #     B, C, H, W = imgs.shape
+    #     p = self.recon_patch_size
+    #     h = self.grid_h
+    #     w = self.grid_w
+        
+    #     # Reshape to patches
+    #     x = imgs.reshape(B, C, h, p, w, p)
+    #     x = x.permute(0, 2, 4, 3, 5, 1)  # (B, h, w, p, p, C)
+    #     x = x.reshape(B, h * w, p * p * C)  # (B, num_patches, p*p*C)
+        
+    #     return x
+    
+    # def unpatchify(self, x):
+    #     """
+    #     Convert patches back to images.
+        
+    #     Args:
+    #         x: (B, num_patches, patch_size*patch_size*3)
+    #     Returns:
+    #         imgs: (B, 3, H, W)
+    #     """
+    #     B = x.shape[0]
+    #     p = self.recon_patch_size
+    #     h = self.grid_h
+    #     w = self.grid_w
+        
+    #     x = x.reshape(B, h, w, p, p, 3)
+    #     x = x.permute(0, 5, 1, 3, 2, 4)  # (B, 3, h, p, w, p)
+    #     x = x.reshape(B, 3, h * p, w * p)
+        
+    #     return x
     def pretrain_mae(self):
-
-        optimizer = torch.optim.AdamW(self.model.parameters(), lr=self.lr)
-        start = time.time()
-        # Training
-        for epoch in range(self.epochs):
-            for i, (imgs, _) in enumerate(self.train_loader):
-                if i == 10:
-                    print("Seconds for 10 batches:", time.time() - start)
-                    break
-                imgs = imgs.to(self.device)
-
-                pred, mask, ids_restore = self.model(imgs)
-                target = self.patchify(imgs)
-                # print(mask.sum(), mask.shape)
-
-
-                # t = target.flatten().detach()
-                # p = pred.flatten().detach()
-                # print("target mean/std", t.mean().item(), t.std().item(), "pred mean/std", p.mean().item(), p.std().item())
-
-
-                mask = mask.unsqueeze(-1).to(pred.dtype)
-
-                patch_dim = pred.size(-1)   # e.g. 768
-                loss = ((pred - target) ** 2 * mask).sum() / (mask.sum() * patch_dim)
-
+        """
+        MAE pretraining loop.
+        Model MUST have decoder components.
+        """
+        print("\n" + "="*60)
+        print("Starting MAE Pretraining (Self-Supervised)")
+        print("="*60)
+        
+        # Verify model has decoder
+        if not hasattr(self.model, 'decoder'):
+            raise RuntimeError(
+                "Model doesn't have decoder! "
+                "Cannot run pretrain mode on converted classifier. "
+                "Create a fresh MAE model for pretraining."
+            )
+        
+        for epoch in range(1, self.cfg.epochs + 1):
+            self.model.train()
+            epoch_loss = 0
+            accumulated_loss = 0
+            step_count = 0
+            best_loss = float('inf')
+            
+            self.optimizer.zero_grad()
+            
+            for batch_idx, images in enumerate(self.train_loader):
+                images = images.to(self.device)
                 
+                # Forward pass
+                pred, mask, ids_restore = self.model(images)
+                
+                # Compute reconstruction loss
+                loss = self.compute_loss(images, pred, mask)
 
-                optimizer.zero_grad()
+                # Scale loss
+                loss = loss / self.accumulation_steps
+                
+                # Backward
+                self.optimizer.zero_grad()
                 loss.backward()
-                optimizer.step()
+                accumulated_loss += loss.item()
+                
+                # Update every accumulation_steps
+                if (batch_idx + 1) % self.accumulation_steps == 0:
+                    # Clip gradients
+                    torch.nn.utils.clip_grad_norm_(
+                        self.model.parameters(), 
+                        max_norm=1.0
+                    )
+                self.optimizer.step()
+                self.optimizer.zero_grad()
 
-                if epoch == 49 and i == 0:
-                    self.visualize_reconstruction(imgs, pred, mask, ids_restore, patch_size=16)
-
-
-                # if epoch==0 and i==0:
-                #     print("pred.shape", pred.shape, "target.shape", target.shape)
-                #     print("mask.sum()", mask.sum().item(), "mask mean", mask.float().mean().item())
-                #     print("ids_restore[0,:8]", ids_retore[0,:8].cpu().numpy())
-
-
-            print(f"Epoch {epoch} | Loss: {loss.item():.4f}")
-
-        torch.save(self.model.state_dict(), "/Users/justicealuu/dl-lab-25w-team07/checkpoints/mae_pretrained2.pt")
-
+                # Log
+                step_count += 1
+                epoch_loss += accumulated_loss
+                
+                if step_count % (self.cfg.log_interval // self.accumulation_steps) == 0:
+                    avg_loss = epoch_loss / step_count
+                    progress = 100.0 * batch_idx / len(self.train_loader)
+                    print(f"Epoch [{epoch}] [{progress:5.1f}%] "
+                          f"Step [{step_count}] Loss: {accumulated_loss:.4f} "
+                          f"(avg: {avg_loss:.4f})")
+                
+                accumulated_loss = 0
+                
+                epoch_loss += loss.item()
+                    
+                if epoch == 49:
+                    self.visualize_reconstruction(images, pred, mask, ids_restore)
+            
+                    # Final update if needed
+            if accumulated_loss > 0:
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), max_norm=1.0)
+                self.optimizer.step()
+                self.optimizer.zero_grad()
+                epoch_loss += accumulated_loss
+                step_count += 1
+            
+            avg_loss = epoch_loss / step_count if step_count > 0 else 0
+            print(f"\nEpoch {epoch} Summary: Avg Loss = {avg_loss:.4f}")
+            # Save checkpoint
+            if avg_loss < best_loss:
+                best_loss = avg_loss
+                self.save_checkpoint(epoch, avg_loss, is_best=True)
+                print(f" New best model saved! (loss: {avg_loss:.4f})")
+            
+            if epoch % 10 == 0:
+                self.save_checkpoint(epoch, avg_loss, is_best=False)
     def visualize_reconstruction(self, imgs, pred, mask, ids_restore, patch_size=16):
         """
         Visualize original images, reconstructed images, and reconstruction error.
@@ -341,7 +455,7 @@ class Trainer:
         # Fill in unmasked patches with original image
         mask_expanded = mask.expand(-1, -1, patch_dim)
 
-        target_patches = self.patchify(imgs, patch_size=p)
+        target_patches = self.model.patchify(imgs, patch_size=p)
         pred_full[mask_expanded == 0] = target_patches[mask_expanded == 0]
 
         # Unpatchify filled prediction
@@ -390,3 +504,26 @@ class Trainer:
             count += 1
         if count > 0:
             print(f"{name} mean abs grad = {total/count:.6f} ({count} params)")
+
+    def compute_loss(self, imgs, pred, mask):
+        """
+        Compute MAE reconstruction loss (MSE on masked patches only).
+        
+        Args:
+            imgs: (B, 3, H, W) - original images
+            pred: (B, N, p*p*3) - predicted patches
+            mask: (B, N) - binary mask (1 = masked)
+        Returns:
+            loss: scalar
+        """
+        # Patchify target
+        target = self.model.patchify(imgs)  # (B, N, p*p*3)
+        
+        # Compute MSE loss per patch
+        loss = (pred - target) ** 2
+        loss = loss.mean(dim=-1)  # (B, N) - mean over patch pixels
+        
+        # Only compute loss on masked patches
+        loss = (loss * mask).sum() / mask.sum()
+        
+        return loss
