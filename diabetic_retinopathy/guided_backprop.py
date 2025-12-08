@@ -23,7 +23,7 @@ def main(cfg):
     print(f"Loaded first image, label: {label}")
 
     # model
-    ckpt_path = "checkpoints/86percent_basic.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    ckpt_path = cfg.ckpt_path #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
     model = get_model(cfg).to(device)
     model.load_state_dict(checkpoint["model_state"])
