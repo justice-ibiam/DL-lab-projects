@@ -32,7 +32,7 @@ class GradCAM:
         elif self.cfg.model.name=='efficientnet_b0':
             target_layer = self.model.features[-1] 
         else: 
-            raise ValueError(f'Model "{cfg.model.name}" unknown')
+            raise ValueError(f'Model "{self.cfg.model.name}" unknown')
 
         target_layer.register_forward_hook(self.forward_hook)
         target_layer.register_backward_hook(self.backward_hook)
@@ -41,10 +41,10 @@ class GradCAM:
    
         output = self.model(self.input_tensor)
         print("Output shape:", output.shape)
-        pred_class = output#.argmax(dim=1).item()
+        pred_class = 1 if output>0 else 0#.argmax(dim=1).item()
         score = output[0]#, pred_class]
         pred_value = score.item() * 4 #*4 because labels were scaled down in training
-        print("Predicted value:", pred_value)
+        print("Predicted value:", pred_class)
 
         # backward pass
         self.model.zero_grad()
@@ -65,5 +65,6 @@ class GradCAM:
         cam = F.interpolate(cam, size=self.input_tensor.shape[2:], mode = 'bilinear')
         cam = cam.squeeze(0).squeeze(0)
         cam = cam.cpu().detach().numpy()
-        return cam, pred_value    
+        return cam, pred_class    
+    
     
