@@ -19,7 +19,7 @@ def guided_gradcam(cfg):
     print("Device:", device)
     
     # dataset
-    test_dataset, _ = get_dataset(cfg, split="test")
+    test_dataset, _,_ = get_dataset(cfg, split="test")
     image, label = test_dataset[1]
     print(f"Loaded first image, label: {label}")
     # denormalisation
@@ -33,9 +33,9 @@ def guided_gradcam(cfg):
         raise ValueError("Image is not a tensor!")
 
     # Model
-    ckpt_path = cfg.ckpt_path 
+    ckpt_path = cfg.checkpoint_path 
     checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
-    model = get_model(cfg).to(device)
+    model = get_model(cfg, device).to(device)
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
 
