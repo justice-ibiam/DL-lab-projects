@@ -1,0 +1,5 @@
+name: BasicCNN
+depth: 3
+kernel_size: 5
+num_classes: 2
+dropout_rate: 0.0

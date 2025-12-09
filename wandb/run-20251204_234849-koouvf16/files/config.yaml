@@ -1,0 +1,76 @@
+_wandb:
+    value:
+        cli_version: 0.23.0
+        e:
+            x1140qqtveh85cjwq7dhje3w1q3m5v7s:
+                args:
+                    - dataset.path=C:\Users\kevin\IDRID_graham
+                    - epochs=15
+                    - lr=1e-4
+                    - dataset.batch_size=16
+                    - weight_decay=1e-4
+                    - model.depth=4
+                codePath: diabetic_retinopathy\main.py
+                codePathLocal: diabetic_retinopathy\main.py
+                cpu_count: 4
+                cpu_count_logical: 8
+                cudaVersion: "11.7"
+                disk:
+                    /:
+                        total: "510458150912"
+                        used: "229745254400"
+                email: kevin3hamann@gmail.com
+                executable: C:\Users\kevin\dl-lab-25w-team07\.venv\Scripts\python.exe
+                git:
+                    commit: 1df3849ef88bbc9347415cad5507de53eeb8d4ef
+                    remote: https://github.tik.uni-stuttgart.de/iss/dl-lab-25w-team07.git
+                gpu: NVIDIA GeForce GTX 1650
+                gpu_count: 1
+                gpu_nvidia:
+                    - architecture: Turing
+                      cudaCores: 896
+                      memoryTotal: "4294967296"
+                      name: NVIDIA GeForce GTX 1650
+                      uuid: GPU-407a3a17-eb1d-46a6-8a35-63f018a4a070
+                host: DESKTOP-OEUJA06
+                memory:
+                    total: "8419823616"
+                os: Windows-10-10.0.19045-SP0
+                program: C:\Users\kevin\dl-lab-25w-team07\diabetic_retinopathy\main.py
+                python: CPython 3.13.9
+                root: C:\Users\kevin\dl-lab-25w-team07
+                startedAt: "2025-12-04T22:48:49.776654Z"
+                writerId: x1140qqtveh85cjwq7dhje3w1q3m5v7s
+        m: []
+        python_version: 3.13.9
+        t:
+            "1":
+                - 1
+                - 41
+                - 50
+                - 51
+            "2":
+                - 1
+                - 41
+                - 50
+                - 51
+            "3":
+                - 16
+            "4": 3.13.9
+            "5": 0.23.0
+            "8":
+                - 3
+            "12": 0.23.0
+            "13": windows-amd64
+batch_size:
+    value: 8
+dropout_rate:
+    value: 0
+epochs:
+    value: 10
+lr:
+    value: 0.001
+only_fc:
+    value: 0
+weight_decay:
+    value: 0.0001

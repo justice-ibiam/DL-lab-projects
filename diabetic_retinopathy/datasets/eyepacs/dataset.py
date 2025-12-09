@@ -17,6 +17,7 @@ class EyePACS(Dataset):
         self.image_dir = os.path.join(cfg.dataset.path, self.split)
         self.label_file= os.path.join(cfg.dataset.path,f"{self.split}.csv")
         self.image_size = cfg.dataset.image_size
+        self.cfg = cfg.model
 
         self.data = pd.read_csv(self.label_file)
 
@@ -35,21 +36,25 @@ class EyePACS(Dataset):
                 transforms.RandomRotation(cfg.dataset.aug_rot_angle),
                 transforms.ColorJitter(),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.229, 0.224, 0.225]),
+                transforms.Normalize(mean=[-0.072, 0.1758, 1.5109],
+                                    std=[0.7338, 1.2853, 2.8217]),
             ])
         else:
             self.transform = transforms.Compose([
                 transforms.Resize((self.image_size, self.image_size)),
                 transforms.ToTensor(),
-                transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                                    std=[0.229, 0.224, 0.225]),
+                transforms.Normalize(mean=[-0.072, 0.1758, 1.5109],
+                                    std=[0.7338, 1.2853, 2.8217]),
             ])
 
     def __getitem__(self, index):
         image_name = self.data.iloc[index]['filename']
         label = int(self.data.iloc[index]['label'])
-        label = 0 if label < 2 else 1
+        if self.cfg.num_classes <= 2:
+            label = 0 if label < 2 else 1
+            label = torch.tensor(label, dtype=torch.float)
+        else: 
+            label = torch.tensor(label, dtype=torch.long)
 
         if not image_name.lower().endswith(('.jpg', '.jpeg', '.png', '.tif')):
             image_name += '.jpg' 
@@ -58,7 +63,6 @@ class EyePACS(Dataset):
         image  = Image.open(image_path).convert("RGB")
         #image = ben_graham_preprocess(image, self.sigmaX, self.alpha, self.beta, self.gamma, self.image_size)
         image = self.transform(image)
-        label = torch.tensor(label, dtype=torch.float)
         return image,label
 
 

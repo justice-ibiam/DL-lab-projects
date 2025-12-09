@@ -18,7 +18,7 @@ class BasicCNN(nn.Module):
         self.lin_1 = nn.Linear(4 * (2 ** self.depth), 32)
         self.lin_2 = nn.Linear(32, 8)
         self.lin_3 = nn.Linear(8, self.num_classes - 1)
-        self.dropout = nn.Dropout(p=0.5)
+        self.dropout = nn.Dropout(p=cfg.dropout_rate)
 
     def forward(self, x):
         for layer in self.conv_layers:
@@ -95,3 +95,5 @@ def set_trainable_layers(model: nn.Module, mode: str = "all"):
         for param in model.parameters():
             param.requires_grad = True
         print("Unfreezing all layers for full fine-tuning.")
+
+

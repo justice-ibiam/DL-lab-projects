@@ -21,21 +21,24 @@ def main(cfg):
         name=None,  # None = W&B generiert Namen automatisch
         config={
             "lr": 1e-3,
-            "batch_size": 32,
+            "batch_size": 16,
             "epochs": 15,
-            "weight_decay": 1e-4
+            "weight_decay": 1e-5,
+            "dropout_rate": 0.2
         }
     )
     # Get Dataloaaders
     _, train_dataloader = get_dataset(cfg, split= 'train')
-    _, eval_dataloader = get_dataset(cfg, split='eval')
+    _, eval_dataloader= get_dataset(cfg, split='val')
 
     # Get Model
-    #ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
-    #checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
-    ckpt_path = "checkpoints/86percent_basic.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
-    model = get_model(cfg, ckpt_path).to(device)
-    model.to(device)
+#    ckpt_path = "checkpoints/ckpt_final_epoch5.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+ #   checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+ #   ckpt_path = "checkpoints/86percent_basic.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+    model = get_model(cfg).to(device)
+   # ckpt_path = "checkpoints/multiclass_second_run.pt" #put into yaml file or give as an argument to gradcam() later, just trying to make it work first
+   # checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+    #model.load_state_dict(checkpoint["model_state"])
 
     # Get Evaluator
     val_evaluator = MultiClassEvaluator(cfg, eval_dataloader, model, device)

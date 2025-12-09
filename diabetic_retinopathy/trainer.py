@@ -46,7 +46,7 @@ class Trainer:
         print(f"Saved checkpoint: {ckpt_path}")
 
     def train(self):
-       # set_trainable_layers(model=self.model, mode="fc")
+     #   set_trainable_layers(model=self.model, mode="fc")
 
         for epoch in range(1, self.cfg.epochs + 1):
             self.model.train()

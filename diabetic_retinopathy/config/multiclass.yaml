@@ -1,13 +1,13 @@
 defaults:
   - dataset: idrid
-  - model: own_cnn
+  - model: bayesian_cnn
   - _self_
 # Training
-epochs: 15
+epochs: 10
 lr: 1e-3
 # Logging
-log_interval: 10
-eval_interval: 1
+log_interval: 1000
+eval_interval: 5
 weight_decay: 1e-5 #new
 use_scheduler: True
 grad_clip: 1.0
