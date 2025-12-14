@@ -38,7 +38,7 @@ def main(cfg):
         trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
         if cfg.model.name not in ['own_cnn', 'OwnCNN']:
             trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    trainer.train(train_layers="all", lr=1e-5, epochs=cfg.epochs)
+    trainer.train(train_layers="all", lr=cfg.lr, epochs=cfg.epochs)
     
 
 
