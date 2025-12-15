@@ -22,8 +22,11 @@ def main(cfg):
     # Get Model
     model = get_model(cfg, device)
     model.to(device)
-
-
+    if cfg.model.name == "BasicCNN":
+        if cfg.dataset.name == "IDRID":
+            ckpt_path = cfg.checkpoint_path
+            checkpoint = torch.load(ckpt_path, map_location=device, weights_only=False)
+            model.load_state_dict(checkpoint["model_state"])
 
     # Get Evaluator
     val_evaluator = Evaluator(cfg, eval_dataloader, model, device)

@@ -41,13 +41,14 @@ class Trainer:
         # ) if getattr(cfg, "use_scheduler", False) else None
 
         self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
+        self.checkpoint_name = cfg.checkpoint_name
         self.best_val_loss = float("inf")
 
     def save_checkpoint(self, epoch, tag="best"):
         if not self.checkpoint_dir:
             return
         os.makedirs(self.checkpoint_dir, exist_ok=True)
-        ckpt_path = os.path.join(self.checkpoint_dir, f"ckpt_{tag}_epoch{epoch}.pt")
+        ckpt_path = os.path.join(self.checkpoint_dir, self.checkpoint_name) #add checkpoint name per hydra config in .sh files
         torch.save({
             "epoch": epoch,
             "model_state": self.model.state_dict(),
