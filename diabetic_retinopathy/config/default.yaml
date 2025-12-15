@@ -4,6 +4,7 @@ defaults:
   - _self_
 # Training
 epochs: 10
+finetune_epochs: 5
 lr: 1e-5
 # Logging
 log_interval: 10

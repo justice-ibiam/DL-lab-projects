@@ -1,0 +1,4 @@
+name: SlidingWindowLSTM
+input_size: 6
+hidden_size: 64
+num_layers: 1

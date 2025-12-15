@@ -35,9 +35,9 @@ def main(cfg):
                         device,
                         pos_weight) #s
     if cfg.train_mode in['finetune', 'transfer_learning']:
-        trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
+        trainer.train(train_layers="classifier", lr=1e-3, epochs=cfg.finetune_epochs)
         if cfg.model.name not in ['own_cnn', 'OwnCNN']:
-            trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
+            trainer.train(train_layers="last_block", lr=1e-5, epochs=cfg.finetune_epochs*2)
     trainer.train(train_layers="all", lr=cfg.lr, epochs=cfg.epochs)
     
 
