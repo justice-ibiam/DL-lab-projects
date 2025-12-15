@@ -7,4 +7,4 @@
 #SBATCH --gpus=1
  
 
-python3 main.py dataset.name=idrid dataset.path=/home/data/IDRID_dataset dataset.batch_size=32 model=basic_cnn model.dropout_rate=0.0 epochs=20 dataset.image_size=256 weight_decay=1e-4 lr=1e-4
+python3 main.py dataset.name=idrid dataset.path=/home/data/IDRID_dataset dataset.batch_size=32 model=basic_cnn model.dropout_rate=0.0 epochs=160 dataset.image_size=256 weight_decay=1e-4 lr=1e-4
