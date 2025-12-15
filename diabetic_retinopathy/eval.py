@@ -28,32 +28,41 @@ def main(cfg):
     model.to(device)
 
     # Load checkpoint if provided
-    checkpoint_path = getattr(cfg, "checkpoint_dir", None)
-    if checkpoint_path is not None and os.path.exists(checkpoint_path):
-        print(f"Loading checkpoint from: {checkpoint_path}")
+    # checkpoint_path = getattr(cfg, "checkpoint_path", None)
+    # if checkpoint_path is not None and os.path.exists(checkpoint_path):
+    #     print(f"Loading checkpoint from: {checkpoint_path}")
 
-        checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+    #     checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
 
-        # Handle different checkpoint structures
-        if "model_state_dict" in checkpoint:
-            model.load_state_dict(checkpoint["model_state_dict"])
-        elif "model_state" in checkpoint:  # <-- your case
-            model.load_state_dict(checkpoint["model_state"])
-        elif isinstance(checkpoint, dict):
-            # try to filter only weight keys
-            possible_keys = [k for k in checkpoint.keys() if "weight" in k or "bias" in k]
-            if possible_keys:
-                model.load_state_dict(checkpoint)
-            else:
-                raise RuntimeError("Checkpoint dict doesn't contain recognizable model weights.")
-        else:
-            model.load_state_dict(checkpoint)
+    #     # Handle different checkpoint structures
+    #     if "model_state_dict" in checkpoint:
+    #         model.load_state_dict(checkpoint["model_state_dict"])
+    #     elif "model_state" in checkpoint:  # <-- your case
+    #         model.load_state_dict(checkpoint["model_state"])
+    #     elif isinstance(checkpoint, dict):
+    #         # try to filter only weight keys
+    #         possible_keys = [k for k in checkpoint.keys() if "weight" in k or "bias" in k]
+    #         if possible_keys:
+    #             model.load_state_dict(checkpoint)
+    #         else:
+    #             raise RuntimeError("Checkpoint dict doesn't contain recognizable model weights.")
+    #     else:
+    #         model.load_state_dict(checkpoint)
 
-        print("Loaded model weights successfully.")
-    else:
-        print("No valid checkpoint found, evaluating base model.")
+    #     print("Loaded model weights successfully.")
+    # else:
+    #     print("No valid checkpoint found, evaluating base model.")
 
+    model.convert_to_classifier(num_classes=1)
+    model.to(device)
 
+    checkpoint = torch.load(
+        cfg.checkpoint_path,
+        map_location=device,
+        weights_only=False
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"], strict=False)
 
     
     # Get Model

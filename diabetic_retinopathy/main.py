@@ -125,13 +125,13 @@ def main(cfg):
     #     print(f"     The encoder is NOT being trained!")
     #     raise RuntimeError("Optimizer doesn't contain encoder parameters!")
     
-    if cfg.model.name == 'vit' and cfg.train_mode == 'pretrain':
-        trainer.pretrain_mae()
+    # if cfg.model.name == 'vit' and cfg.train_mode == 'pretrain':
+    #     trainer.pretrain_mae()
     # if cfg.train_mode in['finetune', 'transfer_learning']:
     #     trainer.train(train_layers="classifier", lr=1e-4, epochs=3)
     #     if cfg.model.name not in ['own_cnn', 'OwnCNN', 'vit']:
     #         trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    print(f"{cfg.model.name}.   {cfg.train_mode}")
+    # print(f"{cfg.model.name}.   {cfg.train_mode}")
     if not (cfg.model.name == 'vit' and cfg.train_mode == 'pretrain'):
         trainer.train(train_layers="all", lr=1e-5, epochs=cfg.epochs)
     

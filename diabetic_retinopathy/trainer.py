@@ -67,8 +67,10 @@ class Trainer:
                     reg_strength=1.0  # Strong regularization to force balance
                 )
             else:
-                self.criterion = nn.BCEWithLogitsLoss()
-                print(f"Loss function: BCEWithLogitsLoss (no class weights)")
+                # self.criterion = nn.BCEWithLogitsLoss()
+                self.criterion = FocalLoss(alpha=0.6, gamma=2.0)
+                # print(f"Loss function: BCEWithLogitsLoss (no class weights)")
+                print(f"using FocalLoss alpa=0.6, gamma=2.0")
 
             # Setup optimizer with differential learning rates for fine-tuning
             if self.model_name == 'vit' and self.train_mode == 'finetune':
@@ -127,12 +129,12 @@ class Trainer:
                 
                 # Use appropriate learning rates
                 # Reduced head_lr to prevent "always predict one class" issue
-                encoder_lr = 2e-4  # Good for encoder learning
-                head_lr = 5e-4     # Reduced from 5e-2 (was too aggressive)
+                encoder_lr = 5e-5  # Good for encoder learning
+                head_lr = 1e-4     # Reduced from 5e-2 (was too aggressive)
                 
                 self.optimizer = torch.optim.AdamW([
-                    {'params': encoder_params, 'lr': encoder_lr, 'weight_decay': 1e-5},
-                    {'params': head_params, 'lr': head_lr, 'weight_decay': 1e-5}
+                    {'params': encoder_params, 'lr': encoder_lr, 'weight_decay': 0.1},
+                    {'params': head_params, 'lr': head_lr, 'weight_decay': 0.1}
                 ])
                 
                 print(f"\n Optimizer created:")
@@ -157,7 +159,7 @@ class Trainer:
             print("  ✓ No duplicates in optimizer")
 
             self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-                self.optimizer, mode="min", factor=0.5, patience=3
+                self.optimizer, mode="min", factor=0.5, patience=10, min_lr=1e-6
             )
 
             self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
@@ -179,15 +181,15 @@ class Trainer:
         }
         
         # Save latest
-        torch.save(checkpoint, checkpoint_dir / 'mae_latest.pt')
+        torch.save(checkpoint, checkpoint_dir / 'finetune_latest.pt')
         
         # Save best
         if is_best:
-            torch.save(checkpoint, checkpoint_dir / 'mae_best.pt')
+            torch.save(checkpoint, checkpoint_dir / 'finetune_best.pt')
         
         # Save periodic
         if epoch % 10 == 0:
-            torch.save(checkpoint, checkpoint_dir / f'mae_epoch{epoch}.pt')
+            torch.save(checkpoint, checkpoint_dir / f'finetune_epoch{epoch}.pt')
 
     def train(self, train_layers="fc", epochs=10, lr=1e-4):
         print(f"\n{'='*60}")
@@ -206,6 +208,34 @@ class Trainer:
             running_loss = 0.0
             running_acc = 0.0
             total = 0
+
+            if epoch <= 5:
+                # Epochs 1-5: Freeze encoder, train head only
+                for param in self.model.encoder.patch_embed.parameters():
+                    param.requires_grad = False
+                for param in self.model.encoder.blocks.parameters():
+                    param.requires_grad = False
+                for param in self.model.encoder.head.parameters():
+                    param.requires_grad = True
+                print(f"Epoch {epoch}: Training HEAD only")
+                
+            elif epoch <= 20:
+                # Epochs 6-20: Unfreeze last 2 blocks
+                for param in self.model.encoder.blocks[-2:].parameters():
+                    param.requires_grad = True
+                print(f"Epoch {epoch}: Training HEAD + last 2 blocks")
+                
+            elif epoch <= 50:
+                # Epochs 21-50: Unfreeze last 4 blocks
+                for param in self.model.encoder.blocks[-4:].parameters():
+                    param.requires_grad = True
+                print(f"Epoch {epoch}: Training HEAD + last 4 blocks")
+                
+            else:
+                # Epochs 51+: Fine-tune everything (carefully)
+                for param in self.model.parameters():
+                    param.requires_grad = True
+                print(f"Epoch {epoch}: Training FULL model")            
 
             for step, (x, y_true) in enumerate(self.train_loader):
                 x = x.to(self.device)
@@ -228,6 +258,8 @@ class Trainer:
                 
                 # Compute loss
                 loss = self.criterion(logits, y_true)
+
+                self.optimizer.zero_grad()
                 
                 # Backward pass
                 loss.backward()
@@ -281,12 +313,12 @@ class Trainer:
 
                 if val_loss < self.best_val_loss:
                     self.best_val_loss = val_loss
-                    self.save_checkpoint(epoch, tag="best")
+                    self.save_checkpoint(epoch, val_loss, is_best=True)
                     print(f"   New best model saved (val_loss: {val_loss:.4f})")
             
             print(f"{'='*60}\n")
 
-        self.save_checkpoint(self.epochs, tag="final")
+        self.save_checkpoint(self.epochs, val_loss, is_best=False)
         print("\n" + "="*60)
         print("Training Complete!")
         print(f"Best validation loss: {self.best_val_loss:.4f}")
@@ -425,6 +457,7 @@ class Trainer:
             
             if epoch % 10 == 0:
                 self.save_checkpoint(epoch, avg_loss, is_best=False)
+
     def visualize_reconstruction(self, imgs, pred, mask, ids_restore, patch_size=16):
         """
         Visualize original images, reconstructed images, and reconstruction error.
