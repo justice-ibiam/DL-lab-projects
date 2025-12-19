@@ -1,0 +1,6 @@
+name: HAPT
+path: /home/data/HAPT_dataset
+batch_size: 32
+window_size: 250
+window_shift: 125
+
