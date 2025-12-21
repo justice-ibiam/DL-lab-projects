@@ -1,9 +1,18 @@
-from .idrid.dataset import IDRID
-from .eyepacs.dataset import EYEPACS
-from torch.utils.data import random_split, DataLoader, ConcatDataset, Subset, WeightedRandomSampler
-import torch
-from torchvision import transforms
+from .hapt import HAPT
+from torch.utils.data import DataLoader
 
 
 
-def get_dataset(cfg, split='train', target_per_class=300):
+def get_dataset(cfg, split='train'):
+    if cfg.dataset.name == "hapt":
+        dataset, dataloader = get_hapt_dataset(cfg, split = split)
+        return dataset, dataloader
+    else:
+        assert "Dataset name missing or incorrect"
+
+def get_hapt_dataset(cfg, split='train'):
+    dataset = HAPT(cfg, split)
+    dataloader = DataLoader(dataset,batch_size=cfg.dataset.batch_size)
+
+    return dataset, dataloader
+

@@ -19,12 +19,6 @@ class IDRID(Dataset):
 
         self.data = pd.read_csv(self.label_file)
 
-        #parameters for Ben Graham preprocessing
-        #self.sigmaX = cfg.dataset.sigmaX
-        #self.alpha = cfg.dataset.alpha
-        #self.beta = cfg.dataset.beta
-        #self.gamma = cfg.dataset.gamma
-
 
 
         if self.split=="train":
@@ -55,11 +49,6 @@ class IDRID(Dataset):
               
         image_path = os.path.join(self.image_dir, image_name)
         image  = Image.open(image_path).convert("RGB")
-        # image = crop_fundus_circle(image, threshold=10)
-        # image = ben_graham_preprocess(image, sigma=10, scale=256)
-
-            # CRITICAL: Convert numpy array to PIL Image
-        # image = Image.fromarray(image)
 
         image = self.transform(image)
         label = torch.tensor(label, dtype=torch.float)

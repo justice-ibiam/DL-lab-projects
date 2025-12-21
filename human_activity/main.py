@@ -4,7 +4,7 @@ from datasets import get_dataset
 from models import get_model
 from trainer import Trainer
 from evaluator import Evaluator
-from preprocessing.util import preprocess_idrid
+# from preprocessing.util import preprocess_idrid
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
 def main(cfg):  
