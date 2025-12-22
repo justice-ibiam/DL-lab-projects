@@ -1,1 +1,5 @@
+name: hapt
 path: home/data/HAPT
+batch_size: 64
+window_length: 250
+window_shift: 125

@@ -4,22 +4,43 @@ import pandas as pd
 from torch.utils.data import Dataset
 import numpy as np
 
+
 class HAPT(Dataset):
-    def __init__(self, cfg, split):
+    def __init__(self, cfg, split, transform=None):
         super().__init__()
         self.split = split
         self.cfg = cfg
+        self.transform = transform
         users = self.get_users(split)
         experiments = self.get_experiments(split)
-        self.data = self.build_data(users, experiments)
-        self.labels = self.build_label(users, experiments)
+        self.lengths = {}
+        cache_file = f"{self.cfg.dataset.path}/{self.split}_windows.npz"
+        if os.path.exists(cache_file):
+            loaded = np.load(cache_file)
+            self.data = torch.from_numpy(loaded["data"])
+            self.labels = torch.from_numpy(loaded["labels"])
+        else:
+            data = self.build_data(users, experiments)
+            labels = self.build_label(users, experiments)
+            np.savez(cache_file, data=data, labels=labels)
+            self.data = torch.from_numpy(data)
+            self.labels = torch.from_numpy(labels)
+
+        assert len(self.data) == len(self.labels), "Data/label mismatch"
+            
+        
+        
 
 
 
     def __getitem__(self, index):
         data = self.data[index]
+
+        if self.transform != None:
+            data = self.transform(data)
         label = self.labels[index]
-        return data,label
+
+        return data.float(),label.long()
     
     def __len__(self):
         return len(self.data)
@@ -32,12 +53,12 @@ class HAPT(Dataset):
 
         if split == 'train':
             return train_users
-        elif split == 'val':
+        elif split == 'eval':
             return val_users
         elif split == 'test':
             return test_users
         else:
-            assert "please select split"
+            raise ValueError("please select split") 
         
     def get_experiments(self, split):
         train_experiments = ['exp01','exp02','exp03','exp04','exp05','exp06','exp07','exp08','exp09','exp10','exp11','exp12','exp13','exp14',
@@ -49,12 +70,12 @@ class HAPT(Dataset):
 
         if split == 'train':
             return train_experiments
-        elif split == 'val':
+        elif split == 'eval':
             return val_experiments
         elif split == 'test':
             return test_experiments
         else:
-            assert "please select split"
+            raise ValueError("please select split")
 
     def build_data(self, users: list, experiments: list):
         data = {}
@@ -66,21 +87,22 @@ class HAPT(Dataset):
                 if(os.path.exists(acc_path)):
                     acc_data = np.loadtxt(acc_path)
                     gyr_data = np.loadtxt(gyro_path)
-                    data[(int(user[4:6]), int(exp[3:5]))] = np.concatenate((acc_data, gyr_data), axis=1)
+                    data[(int(exp[3:5]), int(user[4:6]))] = np.concatenate((acc_data, gyr_data), axis=1)
+                    self.lengths[(int(exp[3:5]), int(user[4:6]))] = acc_data.shape[0]
                 else:
                     continue
 
         data_stack = []
-        window_length = 250
-        shift = 125
+        window_length = self.cfg.dataset.window_length
+        window_shift = self.cfg.dataset.window_shift
 
-        for stack in data:
+        for stack in sorted(data.keys()):
             start = 0
             num_rows = len(data[stack])
             while start + window_length < num_rows:
                 temp_stack = data[stack][start: start+window_length]
                 data_stack.append(temp_stack)
-                start += shift
+                start += window_shift
 
         return np.array(data_stack, dtype=np.float32)
             
@@ -97,35 +119,46 @@ class HAPT(Dataset):
             if int(label[0]) in exp_indices and int(label[1]) in user_indices:
                 useful_labels.append(label) 
 
-        for user in user_indices:
+        if len(self.lengths) > 0:
+            keys = self.lengths.keys()
+            for user in user_indices:
+                    for exp in exp_indices:
+                        if (exp, user) in keys:
+                            label_dict[(exp, user)] = np.zeros(self.lengths[(exp, user)], dtype=np.int_)
+                        else:
+                            continue
+                       
+        else:
+            for user in user_indices:
                 for exp in exp_indices:
                     path = os.path.join(f"{self.cfg.dataset.path}/RawData/",f"acc_exp{exp:02d}_user{user:02d}.txt")
                     if(os.path.exists(path)):
-                        label_dict[(user, exp)] = np.zeros((np.loadtxt(path)).shape[0], dtype=np.int_)
+                        label_dict[(exp, user)] = np.zeros((np.loadtxt(path)).shape[0], dtype=np.int_)
                     else:
                         continue
+
 
 
         for row in useful_labels:
             start = int(row[3])-1
             end = int(row[4])
-            for idx in range(start,end):
-                label_dict[int(row[1]),int(row[0])][idx] = int(row[2]) 
+            label_dict[int(row[1]),int(row[0])][start:end] = int(row[2]) 
 
         label_stack = []
-        window_length = 250
-        shift = 125
+        window_length = self.cfg.dataset.window_length
+        window_shift = self.cfg.dataset.window_shift
 
-        for stack in label_dict:
+        for stack in sorted(label_dict.keys()):
             start = 0
             num_rows = len(label_dict[stack])
             while start + window_length < num_rows:
                 temp_stack = label_dict[stack][start: start+window_length]
                 label_stack.append(temp_stack)
-                start += shift
+                start += window_shift
         label_stack = np.array(label_stack, dtype=np.int64)
 
         return np.array(label_stack, dtype=np.int64)
+    
 
 
 
