@@ -82,10 +82,12 @@ class Trainer:
 
                 logits = self.model(x)           # (B, T, 12)
 
-                loss = criterion(
-                    logits.view(-1, logits.size(-1)),  # (B*T, 12)
-                    y.view(-1)                          # (B*T)
-                )
+                # loss = criterion(
+                #     logits.view(-1, logits.size(-1)),  # (B*T, 12)
+                #     y.view(-1)                          # (B*T)
+                # )
+
+                loss = criterion(logits, y)
 
                 loss.backward()
                 self.optimizer.step()
@@ -112,7 +114,7 @@ class Trainer:
             # validation
             if epoch % self.eval_interval == 0:
                 metrics = self.evaluator.eval()
-
+                val_loss = metrics['val_loss']
                 wandb.log({
                     "epoch": epoch,
                     "train_loss": avg_loss,
@@ -120,4 +122,8 @@ class Trainer:
                     **metrics,
                 })
 
+                if val_loss < self.best_val_loss:
+                    self.best_val_loss = val_loss
+                    self.save_checkpoint(epoch, tag='best')
+        self.save_checkpoint(self.epochs, tag='final')
         wandb.finish()

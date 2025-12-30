@@ -23,10 +23,11 @@ class Evaluator:
 
             logits = self.model(x)     # (B, T, 12)
 
-            loss = self.criterion(
-                logits.view(-1, logits.size(-1)),
-                y.view(-1)
-            )
+            # loss = self.criterion(
+            #     logits.view(-1, logits.size(-1)),
+            #     y.view(-1)
+            # )
+            loss = self.criterion(logits, y)
 
             preds = logits.argmax(dim=-1)
 
@@ -40,7 +41,7 @@ class Evaluator:
         print(f"\nValidation:")
         print(f"  Loss:     {avg_loss:.4f}")
         print(f"  Accuracy: {avg_acc:.4f}\n")
-
+    
         return {
             "val_loss": avg_loss,
             "val_accuracy": avg_acc

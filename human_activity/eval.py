@@ -2,7 +2,7 @@ import hydra
 import torch
 
 from datasets import get_dataset
-from models import get_model
+from models.util import get_model
 from evaluator import Evaluator
 import numpy
 import os
@@ -24,7 +24,7 @@ def main(cfg):
         device = torch.device('mps')
     else:
         device = torch.device('cpu')
-    model = get_model(cfg, device)
+    model = get_model(cfg)
     model.to(device)
 
     # Load checkpoint if provided
@@ -65,7 +65,7 @@ def main(cfg):
 
 def run_eval(cfg, model, device):
 
-    _, test_dataloader, _ = get_dataset(cfg, split='test')
+    _, test_dataloader = get_dataset(cfg, split='test')
     # for x, y_true in test_dataloader:
     #     y_pred = model(x.to(device))
     #     print("pred:", y_pred[:10].detach().cpu().numpy(), "true:", y_true[:10].numpy())

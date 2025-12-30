@@ -30,6 +30,8 @@ class SlidingWindowLSTM(nn.Module):
         # out: (batch_size, seq_len, hidden_size)
         # h_n: (num_layers, batch_size, hidden_size)
 
+        out = out[:, -1, :]
+
         logits = self.classifier(out)
 
         return logits
