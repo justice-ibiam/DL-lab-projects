@@ -206,6 +206,7 @@ class HAPT(Dataset):
             data = self.transform(data)
             
         label = self.labels[index]
+        label = label - 1
         return data.float(), label.long()
     
     def __len__(self):

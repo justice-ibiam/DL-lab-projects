@@ -64,3 +64,23 @@ def compute_normalization_stats(cfg):
     print(f"Std:  {std}")
     
     return torch.tensor(mean, dtype=torch.float32), torch.tensor(std, dtype=torch.float32)
+
+def compute_class_count(loader, num_classes):
+    class_count = torch.zeros(num_classes, dtype=torch.long)
+
+    for _, y in loader:
+        # y shape: (B, 1) or (B,)
+        y = y.view(-1)
+        class_count += torch.bincount(y, minlength=num_classes)
+
+    return class_count
+
+def compute_class_weights(loader, cfg):
+    num_classes = getattr(cfg.dataset, 'num_classes',12)
+    class_count = compute_class_count(loader, num_classes)
+    class_weights = 1.0 / class_count.float()
+    class_weights = class_weights / class_weights.sum() * num_classes
+    print(f"Class count: {class_count}")
+    print(f"Class weights: {class_weights}")
+    return class_weights
+

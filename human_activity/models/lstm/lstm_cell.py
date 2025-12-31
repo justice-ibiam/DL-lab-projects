@@ -13,7 +13,8 @@ class SlidingWindowLSTM(nn.Module):
             input_size=self.input_size,
             hidden_size=self.hidden_size,
             num_layers=self.num_layers,
-            batch_first=True
+            batch_first=True,
+            dropout=cfg.model.dropout_rate
         )
 
         self.classifier = nn.Linear(

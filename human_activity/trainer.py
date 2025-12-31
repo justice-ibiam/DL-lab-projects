@@ -3,12 +3,13 @@ import torch.nn as nn
 import torch.optim as optim
 import os
 import wandb
+from losses.focal_loss.focal_loss import FocalLoss
 # from models.efficient_net_b0.utils import set_trainable_layers
 # from models.util import set_trainable_layers
 # from models.focal_loss.focal_loss import FocalLoss
 
 class Trainer:
-    def __init__(self, cfg, train_loader, model, evaluator, device):
+    def __init__(self, cfg, train_loader, model, evaluator, device, class_weights):
         self.cfg = cfg
         self.train_loader = train_loader
         self.model = model
@@ -25,7 +26,10 @@ class Trainer:
         self.epochs = getattr(cfg, "epochs", 50)
         # pos_weight = pos_weight.to(self.device)
 
-        self.criterion = nn.CrossEntropyLoss()
+
+        # self.criterion = nn.CrossEntropyLoss(weight=class_weights.to(device))
+        self.criterion = FocalLoss(alpha=class_weights, gamma=2)
+       
 
 
         self.optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr)
@@ -47,7 +51,7 @@ class Trainer:
         if not self.checkpoint_dir:
             return
         os.makedirs(self.checkpoint_dir, exist_ok=True)
-        ckpt_path = os.path.join(self.checkpoint_dir, f"ckpt_{tag}_epoch{epoch}.pt")
+        ckpt_path = os.path.join(self.checkpoint_dir, f"har_ckpt_{tag}_epoch{epoch}.pt")
         torch.save({
             "epoch": epoch,
             "model_state": self.model.state_dict(),
