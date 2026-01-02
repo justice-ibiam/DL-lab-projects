@@ -51,7 +51,7 @@ class Trainer:
         if not self.checkpoint_dir:
             return
         os.makedirs(self.checkpoint_dir, exist_ok=True)
-        ckpt_path = os.path.join(self.checkpoint_dir, f"har_ckpt_{tag}_epoch{epoch}.pt")
+        ckpt_path = os.path.join(self.checkpoint_dir, f"har_multiple_ckpt_{tag}_epoch{epoch}.pt")
         torch.save({
             "epoch": epoch,
             "model_state": self.model.state_dict(),
