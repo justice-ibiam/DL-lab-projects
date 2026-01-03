@@ -15,7 +15,7 @@ class RealWorld(Dataset):
         users = self.get_users(split)
         
         # cache_file = f"{self.cfg.dataset.path}/{self.split}_windows_v2.npz"
-        cache_file = f"{self.cfg.dataset.path}/{self.split}_windows_v6.npz"
+        cache_file = f"{self.cfg.dataset.path}/{self.split}_windows_v9.npz"
         
         if os.path.exists(cache_file):
             loaded = np.load(cache_file)
@@ -61,9 +61,9 @@ class RealWorld(Dataset):
         return len(self.data)
     
     def get_users(self, split):
-        train_users = [1, 2, 5, 8, 11, 12, 13, 15]
-        val_users = [3]
-        test_users = [9, 10]
+        train_users = [1, 2, 5, 8, 11, 12, 13]
+        val_users = [15]
+        test_users = [3, 9, 10]
         if split == 'train':
             return train_users
         elif split == 'eval':
@@ -77,7 +77,8 @@ class RealWorld(Dataset):
         data = []
         label = []
         dataset_dir = self.cfg.dataset.path
-        activities = ['standing', 'sitting', 'walking', 'climbingup', 'climbingdown', 'jumping', 'lying', 'running']
+        # activities = ['standing', 'sitting', 'walking', 'climbingup', 'climbingdown', 'jumping', 'lying', 'running']
+        activities = [ 'sitting', 'climbingdown', 'jumping', 'lying', 'running']
         positions = ['chest', 'waist', 'shin', 'thigh', 'upperarm', 'forearm', 'head']
         sensors = ['acc', 'Gyroscope']
 
@@ -145,3 +146,28 @@ class RealWorld(Dataset):
         # print(f"Window shape: {data_windows[0].shape if data_windows else 'No windows'}")
         
         return data_windows, label_windows
+    
+
+
+class AugmentedRealWorld(torch.utils.data.Dataset):
+    """
+    Wrapper around RealWorld dataset that applies augmentation
+    """
+    def __init__(self, base_dataset, augmentation=None, training=True):
+        self.base_dataset = base_dataset
+        self.augmentation = augmentation
+        self.training = training
+        
+        if self.augmentation:
+            self.augmentation.training = training
+
+    def __getitem__(self, index):
+        data, label = self.base_dataset[index]
+        
+        if self.training and self.augmentation:
+            data = self.augmentation(data, augment_prob=0.5)
+        
+        return data, label
+
+    def __len__(self):
+        return len(self.base_dataset)

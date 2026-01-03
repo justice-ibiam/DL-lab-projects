@@ -1,11 +1,13 @@
 from .hapt import HAPT
-from .realworld_dataset import RealWorld
+from .realworld_dataset.realworld_dataset import RealWorld
 import torch
 from torch.utils.data import DataLoader
 import numpy as np
 import os
 import pandas as pd
 from torch.nn.utils.rnn import pad_sequence
+from .realworld_dataset.sensor_data_augmentation import SensorDataAugmentation
+from .realworld_dataset.augmented_dataset import AugmentedRealWorld
 
 
 
@@ -114,7 +116,17 @@ def get_realworld_dataset(cfg, split):
     mean, std = compute_rworld_normalization_stats(cfg)
    
     transform = lambda x: (x - mean)/std
-    dataset = RealWorld(cfg, split, transform=transform)
+    base_dataset = RealWorld(cfg, split, transform=transform)
+    if split == 'train':
+        augmentation = SensorDataAugmentation(
+            noise_std=0.01,
+            jitter_std=0.03,
+            scale_range=(0.9, 1.1),
+            rotation_angle=15
+        )
+        dataset = AugmentedRealWorld(base_dataset, augmentation, training=True)
+    else:
+        dataset = base_dataset
     shuffle = split == 'train'
     dataloader = DataLoader(
         dataset,

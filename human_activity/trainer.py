@@ -25,20 +25,22 @@ class Trainer:
         self.eval_interval = cfg.eval_interval
         self.epochs = getattr(cfg, "epochs", 50)
         # pos_weight = pos_weight.to(self.device)
-
-
-        # self.criterion = nn.CrossEntropyLoss(weight=class_weights.to(device))
-        self.criterion = FocalLoss(alpha=class_weights, gamma=2)
+        # print(f"Class weights before scaling:{class_weights}")
+        scaled_weights = torch.clamp(class_weights, min=0.5, max=1.5)
+        # print(f"Class weights after scaling: {scaled_weights}")
+        self.criterion = nn.CrossEntropyLoss(weight=scaled_weights.to(device))
+        # self.criterion = nn.CrossEntropyLoss()
+        # self.criterion = FocalLoss(alpha=scaled_weights, gamma=1)
        
 
 
-        self.optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr)
-        # self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
-        #                                                             self.optimizer,
-        #                                                             mode="min",
-        #                                                             factor=0.5,
-        #                                                             patience=3,
-        #                                                         )
+        self.optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+        self.scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+                                                                    self.optimizer,
+                                                                    mode="min",
+                                                                    factor=0.5,
+                                                                    patience=7,
+                                                                )
 
         # self.scheduler = optim.lr_scheduler.ReduceLROnPlateau(
         #     self.optimizer, mode="min", factor=0.5, patience=3
@@ -46,6 +48,18 @@ class Trainer:
 
         self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
         self.best_val_loss = float("inf")
+
+        # Early stopping
+        self.early_stopping_patience = 15
+        self.early_stopping_counter = 0
+        self.best_val_loss = float("inf")
+        self.best_val_acc = 0.0
+        
+        # Gradient clipping
+        self.max_grad_norm = 1.0
+        
+        self.checkpoint_dir = getattr(cfg, "checkpoint_dir", None)
+
 
     def save_checkpoint(self, epoch, tag="best"):
         if not self.checkpoint_dir:
@@ -61,15 +75,15 @@ class Trainer:
         print(f"Saved checkpoint: {ckpt_path}")
 
     def train(self, epochs=10, lr=1e-4):
-
         wandb.init(
             project="human-activity-recognition",
-            name=f"{self.model_name}_lr{lr}",
+            name=f"{self.model_name}_improved_lr{lr}",
         )
 
-        criterion = torch.nn.CrossEntropyLoss()
-
         print(f"\nTraining {self.model_name} on {self.device}\n")
+        print(f"Using AdamW with weight_decay=1e-4")
+        print(f"Early stopping patience: {self.early_stopping_patience}")
+        print(f"Gradient clipping: {self.max_grad_norm}\n")
 
         for epoch in range(1, epochs + 1):
             self.model.train()
@@ -79,24 +93,22 @@ class Trainer:
             total_samples = 0
 
             for step, (x, y) in enumerate(self.train_loader):
-                x = x.to(self.device)            # (B, T, 6)
-                y = y.to(self.device)            # (B, T)
+                x = x.to(self.device)
+                y = y.to(self.device)
 
                 self.optimizer.zero_grad()
-
-                logits = self.model(x)           # (B, T, 12)
-
-                # loss = criterion(
-                #     logits.view(-1, logits.size(-1)),  # (B*T, 12)
-                #     y.view(-1)                          # (B*T)
-                # )
-
-                loss = criterion(logits, y)
-
+                logits = self.model(x).to(self.device)
+                loss = self.criterion(logits, y)
+                
                 loss.backward()
+                
+                #  Gradient clipping 
+                torch.nn.utils.clip_grad_norm_(self.model.parameters(), self.max_grad_norm)
+                
                 self.optimizer.step()
 
-                preds = logits.argmax(dim=-1)    # (B, T)
+                preds = logits.argmax(dim=-1)
+ 
                 correct = (preds == y).sum().item()
 
                 total_loss += loss.item()
@@ -115,19 +127,42 @@ class Trainer:
 
             print(f"Epoch {epoch}: Train Loss={avg_loss:.4f}, Train Acc={avg_acc:.4f}")
 
-            # validation
+            # Validation
             if epoch % self.eval_interval == 0:
                 metrics = self.evaluator.eval()
                 val_loss = metrics['val_loss']
+                val_acc = metrics['val_accuracy']
+                
+                # Update learning rate based on validation loss
+                self.scheduler.step(val_loss)
+                
                 wandb.log({
                     "epoch": epoch,
                     "train_loss": avg_loss,
                     "train_acc": avg_acc,
+                    "learning_rate": self.optimizer.param_groups[0]['lr'],
                     **metrics,
                 })
 
-                if val_loss < self.best_val_loss:
+                print(f"Current LR: {self.optimizer.param_groups[0]['lr']:.6f}")
+
+                #  Track best model by validation accuracy 
+                if val_acc > self.best_val_acc:
+                    self.best_val_acc = val_acc
                     self.best_val_loss = val_loss
                     self.save_checkpoint(epoch, tag='best')
-        self.save_checkpoint(self.epochs, tag='final')
+                    self.early_stopping_counter = 0
+                    print(f"✓ New best model! Val Acc: {val_acc:.4f}")
+                else:
+                    self.early_stopping_counter += 1
+                    print(f"Early stopping counter: {self.early_stopping_counter}/{self.early_stopping_patience}")
+                
+                # Early stopping
+                if self.early_stopping_counter >= self.early_stopping_patience:
+                    print(f"\n⚠ Early stopping triggered at epoch {epoch}")
+                    print(f"Best validation accuracy: {self.best_val_acc:.4f}")
+                    break
+        
+        self.save_checkpoint(epoch, tag='final')
+        print(f"\nTraining completed. Best Val Acc: {self.best_val_acc:.4f}")
         wandb.finish()

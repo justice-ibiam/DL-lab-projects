@@ -17,6 +17,14 @@ class FocalLoss(nn.Module):
         self.alpha = alpha
         self.gamma = gamma
         self.reduction = reduction
+
+        if torch.cuda.is_available():
+            self.device = torch.device('cuda')
+        elif torch.mps.is_available():
+            self.device = torch.device('mps')
+        else:
+            self.device = torch.device('cpu')
+    
     
     def forward(self, inputs, targets):
         """
@@ -31,7 +39,8 @@ class FocalLoss(nn.Module):
         if isinstance(self.alpha, (int, float)):
             focal_loss = self.alpha * focal_weight * ce_loss
         else:
-            alpha_t = self.alpha[targets]
+            alpha = self.alpha.to(self.device)
+            alpha_t = alpha[targets]
             focal_loss = alpha_t * focal_weight * ce_loss
         
         if self.reduction == 'mean':
