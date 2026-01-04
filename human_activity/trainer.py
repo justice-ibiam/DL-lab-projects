@@ -127,7 +127,9 @@ class Trainer:
                 })
 
                 if val_loss < self.best_val_loss:
+                    best_metrics = metrics
                     self.best_val_loss = val_loss
                     self.save_checkpoint(epoch, tag='best')
         self.save_checkpoint(self.epochs, tag='final')
         wandb.finish()
+        return best_metrics
