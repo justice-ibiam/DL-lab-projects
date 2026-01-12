@@ -62,10 +62,10 @@ class Trainer:
 
     def train(self, epochs=10, lr=1e-4):
 
-        wandb.init(
-            project="human-activity-recognition",
-            name=f"{self.model_name}_lr{lr}",
-        )
+        # wandb.init(
+        #     project="human-activity-recognition",
+        #     name=f"{self.model_name}_lr{lr}",
+        # )
 
         criterion = torch.nn.CrossEntropyLoss()
 
@@ -131,5 +131,12 @@ class Trainer:
                     self.best_val_loss = val_loss
                     self.save_checkpoint(epoch, tag='best')
         self.save_checkpoint(self.epochs, tag='final')
-        wandb.finish()
+        # 6+
+        # 
+        # 
+        # 
+        # 
+        # 
+        # 
+        # wandb.finish()
         return best_metrics
