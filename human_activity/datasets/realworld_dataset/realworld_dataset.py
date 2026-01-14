@@ -15,7 +15,7 @@ class RealWorld(Dataset):
         users = self.get_users(split)
         
         # cache_file = f"{self.cfg.dataset.path}/{self.split}_windows_v2.npz"
-        cache_file = f"{self.cfg.dataset.path}/{self.split}_windows_v9.npz"
+        cache_file = f"{self.cfg.dataset.path}/{self.split}_windows_v10.npz"
         
         if os.path.exists(cache_file):
             loaded = np.load(cache_file)
@@ -61,9 +61,9 @@ class RealWorld(Dataset):
         return len(self.data)
     
     def get_users(self, split):
-        train_users = [1, 2, 5, 8, 11, 12, 13]
-        val_users = [15]
-        test_users = [3, 9, 10]
+        train_users = [1, 2, 5, 8, 11, 12, 13, 15]
+        val_users = [3]
+        test_users = [9, 10]
         if split == 'train':
             return train_users
         elif split == 'eval':
@@ -77,8 +77,9 @@ class RealWorld(Dataset):
         data = []
         label = []
         dataset_dir = self.cfg.dataset.path
-        # activities = ['standing', 'sitting', 'walking', 'climbingup', 'climbingdown', 'jumping', 'lying', 'running']
-        activities = [ 'sitting', 'climbingdown', 'jumping', 'lying', 'running']
+        offset = 300
+        activities = ['standing', 'sitting', 'walking', 'climbingup', 'climbingdown', 'jumping', 'lying', 'running']
+        # activities = [ 'sitting', 'climbingdown', 'jumping', 'lying', 'running']
         positions = ['chest', 'waist', 'shin', 'thigh', 'upperarm', 'forearm', 'head']
         sensors = ['acc', 'Gyroscope']
 
@@ -89,7 +90,8 @@ class RealWorld(Dataset):
                     for sensor in sensors:
                         path = f"{dataset_dir}/proband{user}/data/{sensor}_{activities[activity_id]}_{position}.csv"
                         if os.path.exists(path):
-                            activity_data[(sensor, position)] = pd.read_csv(path)[["attr_x", "attr_y", "attr_z"]].to_numpy()
+                            df = pd.read_csv(path)
+                            activity_data[(sensor, position)] = df.iloc[offset:-offset][["attr_x", "attr_y", "attr_z"]].to_numpy()
                         else:
                             continue
             

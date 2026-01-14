@@ -28,9 +28,9 @@ class Trainer:
         # print(f"Class weights before scaling:{class_weights}")
         scaled_weights = torch.clamp(class_weights, min=0.5, max=2.0)
         # print(f"Class weights after scaling: {scaled_weights}")
-        # self.criterion = nn.CrossEntropyLoss(weight=scaled_weights.to(device))
+        self.criterion = nn.CrossEntropyLoss(weight=scaled_weights.to(device))
         # self.criterion = nn.CrossEntropyLoss()
-        self.criterion = FocalLoss(alpha=scaled_weights, gamma=2)
+        # self.criterion = FocalLoss(alpha=scaled_weights, gamma=2)
        
 
 
