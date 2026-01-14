@@ -8,14 +8,17 @@ class SlidingWindowLSTM(nn.Module):
         self.input_size = cfg.model.input_size
         self.hidden_size = cfg.model.hidden_size
         self.num_classes = cfg.model.num_classes
+        self.dropout_rate = cfg.model.dropout_rate
 
         self.lstm = nn.LSTM(
             input_size=self.input_size,
             hidden_size=self.hidden_size,
             num_layers=self.num_layers,
             batch_first=True,
-            dropout=cfg.model.dropout_rate
+            dropout=self.dropout_rate if self.num_layers > 1 else 0.0
         )
+
+        self.dropout = nn.Dropout(self.dropout_rate)
 
         self.classifier = nn.Linear(
             self.hidden_size,
@@ -32,6 +35,8 @@ class SlidingWindowLSTM(nn.Module):
         # h_n: (num_layers, batch_size, hidden_size)
 
         out = out[:, -1, :]
+
+        out = self.dropout(out)
 
         logits = self.classifier(out)
 
