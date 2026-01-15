@@ -113,10 +113,10 @@ def collate_fn_realworld(batch):
 
 
 def get_realworld_dataset(cfg, split):
-    mean, std = compute_rworld_normalization_stats(cfg)
+    #mean, std = compute_rworld_normalization_stats(cfg)
    
-    transform = lambda x: (x - mean)/std
-    base_dataset = RealWorld(cfg, split, transform=transform)
+   # transform = lambda x: (x - mean)/std
+    base_dataset = RealWorld(cfg, split, transform=None)
     if split == 'train':
         augmentation = SensorDataAugmentation(
             noise_std=0.01,

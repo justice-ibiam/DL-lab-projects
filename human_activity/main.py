@@ -5,6 +5,7 @@ from models.util import get_model
 from trainer import Trainer
 from evaluator import Evaluator
 from datasets.util import compute_class_weights
+from eval import run_eval
 # from preprocessing.util import preprocess_idrid
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
@@ -47,7 +48,7 @@ def main(cfg):
 
 
 
-    # run_eval(cfg, model, device)
+    run_eval(cfg, model, device)
 
 
 

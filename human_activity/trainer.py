@@ -31,7 +31,8 @@ class Trainer:
         # self.criterion = nn.CrossEntropyLoss(weight=scaled_weights.to(device), label_smoothing=0.1)
         # self.criterion = nn.CrossEntropyLoss()
         alpha = class_weights / class_weights.sum()
-        self.criterion = FocalLoss(alpha=alpha, gamma=1.0)
+        #self.criterion = FocalLoss(alpha=alpha, gamma=1.0)
+        self.criterion = nn.CrossEntropyLoss()
        
 
 

@@ -90,7 +90,7 @@ class RealWorld(Dataset):
                     for sensor in sensors:
                         path = f"{dataset_dir}/proband{user}/data/{sensor}_{activities[activity_id]}_{position}.csv"
                         if os.path.exists(path):
-                            df = pd.read_csv(path)
+                            df = pd.read_csv(path, sep=",")
                             activity_data[(sensor, position)] = df.iloc[offset:-offset][["attr_x", "attr_y", "attr_z"]].to_numpy()
                         else:
                             continue
@@ -133,6 +133,9 @@ class RealWorld(Dataset):
         while start + window_length <= num_samples:
             # Extract window 
             window_data = merged_2d[start:start + window_length]
+            mean = window_data.mean() #dim=0, keepdim=True
+            std = window_data.std() #dim=0, keepdim=True
+            window_data = (window_data - mean) / (std + 1e-6)
             window_labels = merged_label[start:start + window_length]
             
             # Use majority voting to get single label for the window
