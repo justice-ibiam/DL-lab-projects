@@ -1,4 +1,4 @@
-from models.lstm.lstm_cell import SlidingWindowLSTM
+from models.LSTM.lstm_cell import SlidingWindowLSTM
 
 
 def get_model(cfg):
