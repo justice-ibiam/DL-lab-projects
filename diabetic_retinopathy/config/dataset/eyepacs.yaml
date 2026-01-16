@@ -1,4 +1,4 @@
-name: IDRID
+name: eyepac
 path: /home/data/EyePACS/graham
 batch_size: 32
 image_size: 256
