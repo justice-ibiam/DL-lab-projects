@@ -2,7 +2,11 @@ import torch
 import torch.nn as nn
 import torch.optim as optim
 import os
-import wandb
+try:
+    import wandb
+    USE_WANDB = True
+except ImportError:
+    USE_WANDB = False
 from models.efficient_net_b0.utils import set_trainable_layers
 from models.util import set_trainable_layers
 from models.focal_loss.focal_loss import FocalLoss
@@ -60,10 +64,11 @@ class Trainer:
     def train(self, train_layers="fc", epochs=10, lr=1e-4):
         if self.train_mode in ["transfer_learning", 'finetune']:
             set_trainable_layers(self.model, train_layers, self.model_name)
-        wandb.init(
-            project="diabetic-retinopathy",
-            name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
-        )
+        if USE_WANDB:
+            wandb.init(
+                project="diabetic-retinopathy",
+                name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
+            )
 
         print(f"\nTraining {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
 
@@ -117,13 +122,13 @@ class Trainer:
             if epoch % self.eval_interval == 0:
                 metrics = self.evaluator.eval()
                 val_loss = metrics["val_loss"]
-
-                wandb.log({
-                    "epoch/train_loss": avg_loss,
-                    "epoch/train_acc": avg_acc,
-                    "epoch/val_loss": val_loss,
-                    **metrics,
-                },
+                if USE_WANDB:
+                    wandb.log({
+                        "epoch/train_loss": avg_loss,
+                        "epoch/train_acc": avg_acc,
+                        "epoch/val_loss": val_loss,
+                        **metrics,
+                    },
                 step=epoch)
 
                 if self.scheduler:
@@ -134,5 +139,5 @@ class Trainer:
                     self.save_checkpoint(epoch, tag="best")
 
         self.save_checkpoint(self.epochs, tag="final")
-        wandb.finish()
+        if USE_WANDB: wandb.finish()
 
