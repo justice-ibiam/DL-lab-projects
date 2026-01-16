@@ -5,8 +5,16 @@ import os
 try:
     import wandb
     USE_WANDB = True
-except ImportError:
-    USE_WANDB = False
+    wandb.init(
+    project="diabetic-retinopathy",
+    name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
+    )
+    except ImportError:
+        print("W&B nicht installiert, skipping logging")
+        USE_WANDB = False
+    except wandb.errors.UsageError as e:
+        print(f"W&B init failed: {e}, skipping logging")
+        USE_WANDB = False
 from models.efficient_net_b0.utils import set_trainable_layers
 from models.util import set_trainable_layers
 from models.focal_loss.focal_loss import FocalLoss
@@ -64,11 +72,7 @@ class Trainer:
     def train(self, train_layers="fc", epochs=10, lr=1e-4):
         if self.train_mode in ["transfer_learning", 'finetune']:
             set_trainable_layers(self.model, train_layers, self.model_name)
-        if USE_WANDB:
-            wandb.init(
-                project="diabetic-retinopathy",
-                name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
-            )
+
 
         print(f"\nTraining {self.model_name} with dropout={self.dropout_rate} on {self.device}\n")
 
