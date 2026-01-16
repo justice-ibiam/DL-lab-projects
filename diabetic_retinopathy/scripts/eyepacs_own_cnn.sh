@@ -8,12 +8,6 @@
  
 
 # Activate your virtual environment
-source venv/bin/activate
-
-# Move to project directory
-cd "$(dirname "$0")/.."
-
-python3 main.py dataset.name=eyepacs dataset.path=/home/data/EyePACS/graham dataset.batch_size=32 model=own_cnn model.dropout_rate=0.2 epochs=50 dataset.image_size=256 checkpoint_name=eyepacs_own_cnn.pt 
 BASE_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
 # venv aktivieren
