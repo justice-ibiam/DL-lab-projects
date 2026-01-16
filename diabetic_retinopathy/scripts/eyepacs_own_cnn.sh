@@ -13,4 +13,4 @@ source venv/bin/activate
 # Move to project directory
 cd "$(dirname "$0")/.."
 
-python3 dl-lab-25w-team07/diabetic_retinopathy/main.py dataset.name=eyepacs dataset.path=/home/data/EyePACS/graham dataset.batch_size=32 model=own_cnn model.dropout_rate=0.2 epochs=50 dataset.image_size=256 checkpoint_name=eyepacs_own_cnn.pt 
+python3 main.py dataset.name=eyepacs dataset.path=/home/data/EyePACS/graham dataset.batch_size=32 model=own_cnn model.dropout_rate=0.2 epochs=50 dataset.image_size=256 checkpoint_name=eyepacs_own_cnn.pt 
