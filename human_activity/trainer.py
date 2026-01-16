@@ -3,6 +3,13 @@ import torch.nn as nn
 import torch.optim as optim
 import os
 import wandb
+try:
+    import wandb
+    from omegaconf import DictConfig
+    USE_WANDB = True
+except ImportError:
+    USE_WANDB = False
+
 # from models.efficient_net_b0.utils import set_trainable_layers
 # from models.util import set_trainable_layers
 # from models.focal_loss.focal_loss import FocalLoss
@@ -57,11 +64,11 @@ class Trainer:
         print(f"Saved checkpoint: {ckpt_path}")
 
     def train(self, epochs=10, lr=1e-4):
-
-        wandb.init(
-            project="human-activity-recognition",
-            name=f"{self.model_name}_lr{lr}",
-        )
+        if USE_WANDB: 
+            wandb.init(
+                project="human-activity-recognition",
+                name=f"{self.model_name}_lr{lr}",
+            )
 
         criterion = torch.nn.CrossEntropyLoss()
 
@@ -112,12 +119,12 @@ class Trainer:
             # validation
             if epoch % self.eval_interval == 0:
                 metrics = self.evaluator.eval()
-
-                wandb.log({
-                    "epoch": epoch,
-                    "train_loss": avg_loss,
-                    "train_acc": avg_acc,
-                    **metrics,
-                })
-
-        wandb.finish()
+                if USE_WANDB:
+                    wandb.log({
+                        "epoch": epoch,
+                        "train_loss": avg_loss,
+                        "train_acc": avg_acc,
+                        **metrics,
+                    })
+        if USE_WANDB:
+            wandb.finish()
