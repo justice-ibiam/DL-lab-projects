@@ -7,7 +7,7 @@ try:
     USE_WANDB = True
     wandb.init(
     project="diabetic-retinopathy",
-    name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
+    name=None,
     )
 except ImportError:
         print("W&B nicht installiert, skipping logging")
