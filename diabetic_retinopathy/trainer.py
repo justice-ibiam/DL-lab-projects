@@ -9,10 +9,10 @@ try:
     project="diabetic-retinopathy",
     name=f"{self.model_name}_dropout{self.dropout_rate}_lr{lr}",
     )
-    except ImportError:
+except ImportError:
         print("W&B nicht installiert, skipping logging")
         USE_WANDB = False
-    except wandb.errors.UsageError as e:
+except wandb.errors.UsageError as e:
         print(f"W&B init failed: {e}, skipping logging")
         USE_WANDB = False
 from models.efficient_net_b0.utils import set_trainable_layers
