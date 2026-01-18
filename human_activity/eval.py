@@ -2,7 +2,7 @@ import hydra
 import torch
 
 from datasets import get_dataset
-from models import get_model
+from models.util import get_model
 from evaluator import Evaluator
 import numpy
 import os

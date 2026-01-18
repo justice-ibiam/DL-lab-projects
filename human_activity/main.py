@@ -4,6 +4,7 @@ from datasets import get_dataset
 from models.util import get_model
 from trainer import Trainer
 from evaluator import Evaluator
+from eval import run_eval
 # from preprocessing.util import preprocess_idrid
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
@@ -17,7 +18,7 @@ def main(cfg):
     
     # Get Datasets
     train_dataset, train_dataloader = get_dataset(cfg, split='train')
-    eval_dataset, eval_dataloader = get_dataset(cfg, split='eval')
+    eval_dataset, eval_dataloader = get_dataset(cfg, split='val')
 
 
     # Get Model
@@ -39,12 +40,12 @@ def main(cfg):
     #     trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
     #     if cfg.model.name not in ['own_cnn', 'OwnCNN']:
     #         trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    trainer.train( epochs=cfg.epochs, lr=1e-4)
+    trainer.train( epochs=cfg.epochs, lr=cfg.lr)
     
 
 
 
-    # run_eval(cfg, model, device)
+    run_eval(cfg, model, device)
 
 
 

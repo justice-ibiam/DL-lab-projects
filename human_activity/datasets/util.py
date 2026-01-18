@@ -1,4 +1,4 @@
-from .hapt.dataset import HAPT
+from .Hapt.dataset import HAPT
 from torch.utils.data import random_split, DataLoader, ConcatDataset, Subset, WeightedRandomSampler
 import torch
 from torch.utils.data import DataLoader
