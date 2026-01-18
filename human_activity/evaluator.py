@@ -4,11 +4,10 @@ import torch.nn as nn
 
 class Evaluator:
     def __init__(self, cfg, eval_loader, model, device):
-        self.cfg = cfg
         self.eval_loader = eval_loader
         self.model = model
         self.device = device
-        self.criterion = nn.CrossEntropyLoss() 
+        self.criterion = nn.BCEWithLogitsLoss()
         
 
     @torch.no_grad()
@@ -16,7 +15,7 @@ class Evaluator:
         self.model.eval()
 
         total_loss = 0.0
-        total_acc = 0.0
+        total_correct = 0
         total_samples = 0
 
         # confusion matrix components
@@ -25,7 +24,8 @@ class Evaluator:
         for x, y_true in self.eval_loader:
             x = x.to(self.device)
 
-            y_true = 0  #TODO: define y_true
+            # convert 0–4 → binary 0/1
+            y_true = (y_true > 0).float().view(-1).to(self.device)
 
             logits = self.model(x).view(-1)
 
@@ -34,12 +34,16 @@ class Evaluator:
 
             # prediction
             probs = torch.sigmoid(logits)
-            preds = (probs > 0.5).float() #TODO this is wrong, but idk how it would look like for seq2seq
+            preds = (probs > 0.5).float()
 
             # accuracy
             acc = (preds == y_true).float().mean().item()
 
-            # confusion matrix (maybe not for so many labels)
+            # confusion matrix
+            TP += ((preds == 1) & (y_true == 1)).sum().item()
+            TN += ((preds == 0) & (y_true == 0)).sum().item()
+            FP += ((preds == 1) & (y_true == 0)).sum().item()
+            FN += ((preds == 0) & (y_true == 1)).sum().item()
 
             batch_size = y_true.size(0)
             total_samples += batch_size
@@ -50,11 +54,25 @@ class Evaluator:
         avg_loss = total_loss / total_samples
         avg_acc = total_acc / total_samples
 
+        precision = TP / (TP + FP + 1e-8)
+        recall = TP / (TP + FN + 1e-8)
+        f1 = 2 * precision * recall / (precision + recall + 1e-8)
+
         print(f"\nValidation:")
         print(f"  Loss:      {avg_loss:.4f}")
         print(f"  Accuracy:  {avg_acc:.4f}")
+        print(f"  Precision: {precision:.4f}")
+        print(f"  Recall:    {recall:.4f}")
+        print(f"  F1-score:  {f1:.4f}")
+        print(f"  Confusion Matrix:")
+        print(f"    TP={TP}  FP={FP}")
+        print(f"    FN={FN}  TN={TN}\n")
 
         return {
             "val_loss": avg_loss,
             "val_accuracy": avg_acc,
+            "val_precision": precision,
+            "val_recall": recall,
+            "val_f1": f1,
+            "TP": TP, "FP": FP, "TN": TN, "FN": FN
         }

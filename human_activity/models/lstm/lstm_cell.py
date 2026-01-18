@@ -4,15 +4,21 @@ class SlidingWindowLSTM(nn.Module):
     def __init__(self, cfg):
         super().__init__()
         
-        self.num_layers = cfg.num_layers
-        self.input_size = cfg.input_size
-        self.hidden_size = cfg.hidden_size
+        self.num_layers = cfg.model.num_layers
+        self.input_size = cfg.model.input_size
+        self.hidden_size = cfg.model.hidden_size
+        self.num_classes = cfg.model.num_classes
 
         self.lstm = nn.LSTM(
             input_size=self.input_size,
             hidden_size=self.hidden_size,
             num_layers=self.num_layers,
             batch_first=True
+        )
+
+        self.classifier = nn.Linear(
+            self.hidden_size,
+            self.num_classes
         )
 
     def forward(self, x):
@@ -24,4 +30,6 @@ class SlidingWindowLSTM(nn.Module):
         # out: (batch_size, seq_len, hidden_size)
         # h_n: (num_layers, batch_size, hidden_size)
 
-        return out
+        logits = self.classifier(out)
+
+        return logits

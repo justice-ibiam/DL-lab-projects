@@ -1,10 +1,10 @@
 import hydra
 import torch
 from datasets import get_dataset
-from models import get_model
+from models.util import get_model
 from trainer import Trainer
 from evaluator import Evaluator
-from preprocessing.util import preprocess_idrid
+# from preprocessing.util import preprocess_idrid
 
 @hydra.main(version_base=None, config_path='config', config_name='default.yaml')
 def main(cfg):  
@@ -16,11 +16,12 @@ def main(cfg):
         device = torch.device('cpu')
     
     # Get Datasets
-    train_dataset, train_dataloader, pos_weight = get_dataset(cfg, split='train')
-    eval_dataset, eval_dataloader, _ = get_dataset(cfg, split='eval')
+    train_dataset, train_dataloader = get_dataset(cfg, split='train')
+    eval_dataset, eval_dataloader = get_dataset(cfg, split='eval')
+
 
     # Get Model
-    model = get_model(cfg, device)
+    model = get_model(cfg)
     model.to(device)
 
 
@@ -33,12 +34,12 @@ def main(cfg):
                         model,
                         val_evaluator,
                         device,
-                        pos_weight) #s
-    if cfg.train_mode in['finetune', 'transfer_learning']:
-        trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
-        if cfg.model.name not in ['own_cnn', 'OwnCNN']:
-            trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
-    trainer.train(train_layers="all", lr=1e-5, epochs=cfg.epochs)
+                        ) #s
+    # if cfg.train_mode in['finetune', 'transfer_learning']:
+    #     trainer.train(train_layers="classifier", lr=1e-3, epochs=5)
+    #     if cfg.model.name not in ['own_cnn', 'OwnCNN']:
+    #         trainer.train(train_layers="last_block", lr=1e-5, epochs=10)
+    trainer.train( epochs=cfg.epochs, lr=1e-4)
     
 
 
