@@ -32,8 +32,8 @@ class BasicCNN(nn.Module):
         x = F.relu(x)
 
         x = self.lin_3(x)
-        probs = F.sigmoid(x)
-        return probs
+        #probs = F.sigmoid(x)
+        return x
 
 
 class ConvBlock(nn.Module):
